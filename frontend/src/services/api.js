@@ -112,6 +112,7 @@ export const api = {
   getAuditLogs: (limit = 40) => request(`/audit-logs?limit=${limit}`),
   getModelMetrics: () => request("/model/metrics"),
   getExperiments: () => request("/experiments"),
+  getPaySimReport: () => request("/model/paysim"),
   retrainModel: (includeVerifiedFeedback = true) =>
     request("/model/retrain", {
       method: "POST",

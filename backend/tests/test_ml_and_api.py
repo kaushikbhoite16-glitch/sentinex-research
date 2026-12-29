@@ -15,6 +15,12 @@ from app.database import init_db as db_init_mod
 from app.database import session as db_session_mod
 from app.main import app
 import app.main as app_main_mod
+from app.ml.paysim_research import (
+    PAYSIM_BASELINE_FEATURES,
+    PAYSIM_CONTEXT_FEATURES,
+    PAYSIM_EXCLUDED_LEAKAGE_COLUMNS,
+    run_paysim_eda_and_cleaning,
+)
 from app.ml.pipelines import (
     prepare_banksim_pipeline,
     prepare_creditcard_pipeline,
@@ -88,6 +94,87 @@ def test_separate_dataset_pipeline_adapters():
     # Invalid schema raises ValueError cleanly
     with pytest.raises(ValueError):
         prepare_paysim_pipeline(pd.DataFrame([{"wrong": 1}]))
+
+
+def test_paysim_eda_cleaning_and_leakage_exclusion(tmp_path):
+    for col in PAYSIM_EXCLUDED_LEAKAGE_COLUMNS:
+        assert col not in PAYSIM_BASELINE_FEATURES
+        assert col not in PAYSIM_CONTEXT_FEATURES
+
+    sample_csv = tmp_path / "mini_paysim.csv"
+    pd.DataFrame(
+        [
+            {
+                "step": 1,
+                "type": "PAYMENT",
+                "amount": 0.0,  # invalid zero amount -> must be dropped
+                "nameOrig": "C0",
+                "oldbalanceOrg": 100.0,
+                "newbalanceOrg": 100.0,
+                "nameDest": "M0",
+                "oldbalanceDest": 0.0,
+                "newbalanceDest": 0.0,
+                "isFraud": 0,
+                "isFlaggedFraud": 0,
+            },
+            {
+                "step": 1,
+                "type": "TRANSFER",
+                "amount": 1500.0,
+                "nameOrig": "C1",
+                "oldbalanceOrg": 5000.0,
+                "newbalanceOrg": 3500.0,
+                "nameDest": "C2",
+                "oldbalanceDest": 0.0,
+                "newbalanceDest": 1500.0,
+                "isFraud": 0,
+                "isFlaggedFraud": 0,
+            },
+            {
+                "step": 2,
+                "type": "CASH_OUT",
+                "amount": 5000.0,
+                "nameOrig": "C3",
+                "oldbalanceOrg": 5000.0,
+                "newbalanceOrg": 0.0,
+                "nameDest": "C2",
+                "oldbalanceDest": 1500.0,
+                "newbalanceDest": 6500.0,
+                "isFraud": 1,
+                "isFlaggedFraud": 0,
+            },
+        ]
+    ).to_csv(sample_csv, index=False)
+
+    eda = run_paysim_eda_and_cleaning(sample_csv)
+    assert eda["total_raw_rows"] == 3
+    assert eda["cleaned_rows"] == 2
+    assert eda["dropped_invalid_rows"] == 1
+    assert eda["total_fraud"] == 1
+    assert eda["is_step_chronological"] is True
+
+
+def test_paysim_saved_bundle_and_report_if_present():
+    import joblib
+    import numpy as np
+    from app.config import settings as app_settings
+
+    eval_path = app_settings.datasets_dir / "paysim_evaluation_report.json"
+    bundle_path = app_settings.trained_models_dir / "paysim_bundle_v1.joblib"
+    if eval_path.exists():
+        import json
+
+        rep = json.loads(eval_path.read_text(encoding="utf-8"))
+        assert rep["eda_summary"]["cleaned_rows"] == 6362604
+        assert rep["splits"]["validation_rows"] > 0
+        assert rep["splits"]["test_rows"] > 0
+        assert "xgboost" in rep["context_aware_models"]
+    if bundle_path.exists():
+        bundle = joblib.load(bundle_path)
+        assert bundle["version_tag"] == "paysim_v1"
+        x_dummy = np.zeros((1, len(bundle["feature_names"])), dtype=np.float32)
+        p = float(bundle["calibrated_models"][bundle["primary_model_name"]].predict_proba(x_dummy)[0, 1])
+        assert 0.0 <= p <= 1.0
 
 
 def test_postgres_url_normalization():
@@ -359,6 +446,12 @@ def test_api_end_to_end_and_feedback_rules(tmp_path, monkeypatch):
             event_types = {item["event_type"] for item in logs.json()["items"]}
             assert "FEEDBACK_RECORDED" in event_types
             assert "TRANSACTION_EVALUATED" in event_types
+
+            # PaySim benchmark report endpoint when present
+            if (settings.datasets_dir / "paysim_evaluation_report.json").exists():
+                ps_res = client.get("/api/model/paysim")
+                assert ps_res.status_code == 200
+                assert ps_res.json()["dataset_name"] == "paysim"
     finally:
         app.dependency_overrides.clear()
         test_engine.dispose()

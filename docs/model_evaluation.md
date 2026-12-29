@@ -33,3 +33,27 @@ Exported to `backend/datasets/experiment_results.csv` and `backend/datasets/expe
 ### Limitations
 - Evaluated on synthetic payment streams where fraud prevalence (`~5–7%`) is higher than real-world UPI fraud rates (`<0.1%`).
 - `EXP_4` trades `7.61%` analyst/step-up verification volume for zero automated false blocks and complete fraud coverage in this synthetic testbed.
+
+---
+
+## PaySim Benchmark Evaluation (`PS_20174392719_1491204439457_log.csv`, `6,362,604` Cleaned Rows)
+
+Chronological step-based split with zero post-transaction leakage (`newbalanceOrg`, `newbalanceDest`, `isFlaggedFraud` excluded):
+- **Train (`step 1..440`)**: `6,009,605` raw rows (`4,943` fraud), sampled to `194,473` fit rows (`231,134` after training-only rebalancing).
+- **Validation (`step 441..595`, natural prior)**: `234,861` rows (`1,620` fraud) — used for `FrozenEstimator` probability calibration and model selection.
+- **Held-Out Test (`step 596..743`, natural prior)**: `118,138` rows (`1,634` fraud).
+
+### Held-Out Test Comparison: Baseline (11 Tx-Only Features) vs Context-Aware (21 Pre-Tx + Historical Features)
+
+| Pipeline & Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC |
+|---|---|---|---|---|---|---|
+| Baseline: Logistic Regression | 0.9863 | 0.5279 | 0.1102 | 0.1823 | 0.9316 | 0.2830 |
+| Baseline: Random Forest | 0.9896 | 0.9497 | 0.2656 | 0.4151 | 0.9476 | 0.5182 |
+| Baseline: XGBoost | 0.9886 | 0.9360 | 0.1879 | 0.3129 | 0.9473 | 0.4850 |
+| Context-Aware: Logistic Regression | 0.9924 | 0.8955 | 0.5141 | 0.6532 | 0.9915 | 0.7685 |
+| Context-Aware: Random Forest | 0.9983 | 0.9705 | 0.9070 | 0.9377 | 0.9999 | 0.9951 |
+| **Context-Aware: XGBoost (Primary)** | **0.9998** | **0.9897** | **0.9994** | **0.9945** | **1.0000** | **0.9991** |
+| Isolation Forest (Anomaly @ 0.72) | 0.9656 | 0.1883 | 0.4492 | 0.2653 | 0.8838 | 0.1621 |
+
+- **Primary PaySim Test Confusion Matrix (`xgboost`)**: `TN = 116,487`, `FP = 17`, `FN = 1`, `TP = 1,633`.
+- **Proposed Decision Control on PaySim Test**: `LOW RISK = 95.92%`, `VERIFICATION REQUIRED = 3.45%`, `HIGH RISK = 0.62%`; automated `HIGH RISK` `Precision = 1.0000` (`TN = 116,504`, `FP = 0`, `TP = 734`), **Catch Rate including Verification = `0.9994` (`1,633 / 1,634`)**.

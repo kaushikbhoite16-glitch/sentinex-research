@@ -33,6 +33,7 @@ from app.services.bootstrap_service import (
     retrain_controlled_model,
     rollback_model_version,
 )
+from app.config import settings
 from app.services.pipeline_service import FraudEvaluationService
 from app.utils.security import (
     AuthenticatedUser,
@@ -630,6 +631,14 @@ def get_experiment_results() -> dict[str, Any]:
     if not EXPERIMENT_SUMMARY_PATH.exists():
         raise HTTPException(status_code=404, detail="Experiment results not yet generated")
     return json.loads(EXPERIMENT_SUMMARY_PATH.read_text(encoding="utf-8"))
+
+
+@router.get("/model/paysim")
+def get_paysim_evaluation_report() -> dict[str, Any]:
+    eval_path = settings.datasets_dir / "paysim_evaluation_report.json"
+    if not eval_path.exists():
+        raise HTTPException(status_code=404, detail="PaySim evaluation report not yet generated")
+    return json.loads(eval_path.read_text(encoding="utf-8"))
 
 
 @router.post("/model/retrain")

@@ -6,6 +6,7 @@ import { ExperimentComparisonChart } from "../charts/DashboardCharts";
 export default function ModelPerformancePage({ authUser, onRequestLogin }) {
   const [metricsData, setMetricsData] = useState(null);
   const [experiments, setExperiments] = useState(null);
+  const [paysimReport, setPaysimReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [actionBusy, setActionBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
@@ -15,9 +16,14 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
     setLoading(true);
     setError("");
     try {
-      const [m, exp] = await Promise.all([api.getModelMetrics(), api.getExperiments()]);
+      const [m, exp, ps] = await Promise.all([
+        api.getModelMetrics(),
+        api.getExperiments(),
+        api.getPaySimReport().catch(() => null),
+      ]);
       setMetricsData(m);
       setExperiments(exp);
+      setPaysimReport(ps);
     } catch (err) {
       setError(err.message || "Failed to load model evaluation metrics.");
     } finally {
@@ -305,6 +311,185 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
           </table>
         </div>
       </div>
+
+      {paysimReport && (
+        <div style={{ marginTop: 22, display: "grid", gap: 18 }}>
+          <div className="card">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">
+                  PaySim Benchmark Integration: <code>{paysimReport.dataset_file}</code>
+                </h3>
+                <div style={{ fontSize: "0.82rem", color: "#94a3b8", marginTop: 4 }}>
+                  Primary PaySim Model: <strong>{paysimReport.primary_model_name}</strong> | Bundle:{" "}
+                  <code>{paysimReport.version_tag}</code> ({paysimReport.bundle_size_mb} MB) |{" "}
+                  {paysimReport.splits?.chronological_rule}
+                </div>
+              </div>
+              <span className="badge badge-blue">
+                {Number(paysimReport.eda_summary?.cleaned_rows || 0).toLocaleString()} Clean Records
+              </span>
+            </div>
+
+            <div className="kpi-grid" style={{ marginBottom: 14 }}>
+              <div className="card kpi-card" style={{ background: "#0f172a" }}>
+                <div className="kpi-label">Total PaySim Rows</div>
+                <div className="kpi-value" style={{ fontSize: "1.35rem" }}>
+                  {Number(paysimReport.eda_summary?.total_raw_rows || 0).toLocaleString()}
+                </div>
+                <div className="kpi-sub">
+                  Dropped {paysimReport.eda_summary?.dropped_invalid_rows || 0} invalid (amount &lt;= 0)
+                </div>
+              </div>
+              <div className="card kpi-card" style={{ background: "#0f172a" }}>
+                <div className="kpi-label">Fraud Prevalence</div>
+                <div className="kpi-value" style={{ fontSize: "1.35rem", color: "#f87171" }}>
+                  {paysimReport.eda_summary?.fraud_rate_pct}%
+                </div>
+                <div className="kpi-sub">
+                  {Number(paysimReport.eda_summary?.total_fraud || 0).toLocaleString()} fraud /{" "}
+                  {paysimReport.eda_summary?.duration_days} days
+                </div>
+              </div>
+              <div className="card kpi-card" style={{ background: "#0f172a" }}>
+                <div className="kpi-label">Validation Split</div>
+                <div className="kpi-value" style={{ fontSize: "1.35rem" }}>
+                  {Number(paysimReport.splits?.validation_rows || 0).toLocaleString()}
+                </div>
+                <div className="kpi-sub">
+                  {Number(paysimReport.splits?.validation_fraud_count || 0).toLocaleString()} frauds (natural prior)
+                </div>
+              </div>
+              <div className="card kpi-card" style={{ background: "#0f172a" }}>
+                <div className="kpi-label">Held-Out Test Split</div>
+                <div className="kpi-value" style={{ fontSize: "1.35rem" }}>
+                  {Number(paysimReport.splits?.test_rows || 0).toLocaleString()}
+                </div>
+                <div className="kpi-sub">
+                  {Number(paysimReport.splits?.test_fraud_count || 0).toLocaleString()} frauds (natural prior)
+                </div>
+              </div>
+            </div>
+
+            <div className="grid-2" style={{ marginBottom: 0 }}>
+              <div>
+                <strong style={{ fontSize: "0.85rem" }}>
+                  PaySim Model Comparison (Held-Out Chronological Test Set)
+                </strong>
+                <div className="table-wrap" style={{ marginTop: 8 }}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Pipeline / Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1</th>
+                        <th>ROC-AUC</th>
+                        <th>PR-AUC</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(paysimReport.baseline_models || {}).map(([name, m]) => (
+                        <tr key={`base_${name}`}>
+                          <td>Baseline: {name}</td>
+                          <td>{m.test.accuracy}</td>
+                          <td>{m.test.precision}</td>
+                          <td>{m.test.recall}</td>
+                          <td>{m.test.f1_score}</td>
+                          <td>{m.test.roc_auc}</td>
+                          <td>{m.test.pr_auc}</td>
+                        </tr>
+                      ))}
+                      {Object.entries(paysimReport.context_aware_models || {}).map(([name, m]) => (
+                        <tr key={`ctx_${name}`}>
+                          <td>
+                            <strong>Context-Aware: {name}</strong>
+                          </td>
+                          <td>{m.test.accuracy}</td>
+                          <td>{m.test.precision}</td>
+                          <td>{m.test.recall}</td>
+                          <td>{m.test.f1_score}</td>
+                          <td>{m.test.roc_auc}</td>
+                          <td>{m.test.pr_auc}</td>
+                        </tr>
+                      ))}
+                      {paysimReport.isolation_forest_test && (
+                        <tr>
+                          <td>Isolation Forest (Anomaly @ 0.72)</td>
+                          <td>{paysimReport.isolation_forest_test.accuracy}</td>
+                          <td>{paysimReport.isolation_forest_test.precision}</td>
+                          <td>{paysimReport.isolation_forest_test.recall}</td>
+                          <td>{paysimReport.isolation_forest_test.f1_score}</td>
+                          <td>{paysimReport.isolation_forest_test.roc_auc}</td>
+                          <td>{paysimReport.isolation_forest_test.pr_auc}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <strong style={{ fontSize: "0.85rem" }}>
+                  PaySim Primary Confusion Matrix &amp; Decision Control
+                </strong>
+                {(() => {
+                  const pTest =
+                    paysimReport.context_aware_models?.[paysimReport.primary_model_name]?.test || {};
+                  const pCm = pTest.confusion_matrix || {};
+                  const dc = paysimReport.proposed_decision_control_test || {};
+                  return (
+                    <>
+                      <div className="cm-grid" style={{ marginTop: 8, marginBottom: 12 }}>
+                        <div className="cm-cell">
+                          <div className="val" style={{ color: "#34d399" }}>
+                            {Number(pCm.tn || 0).toLocaleString()}
+                          </div>
+                          <div className="lbl">True Negative</div>
+                        </div>
+                        <div className="cm-cell">
+                          <div className="val" style={{ color: "#fbbf24" }}>
+                            {Number(pCm.fp || 0).toLocaleString()}
+                          </div>
+                          <div className="lbl">False Positive</div>
+                        </div>
+                        <div className="cm-cell">
+                          <div className="val" style={{ color: "#f87171" }}>
+                            {Number(pCm.fn || 0).toLocaleString()}
+                          </div>
+                          <div className="lbl">False Negative</div>
+                        </div>
+                        <div className="cm-cell">
+                          <div className="val" style={{ color: "#93c5fd" }}>
+                            {Number(pCm.tp || 0).toLocaleString()}
+                          </div>
+                          <div className="lbl">True Positive</div>
+                        </div>
+                      </div>
+                      {dc.decision_distribution_pct && (
+                        <div style={{ fontSize: "0.82rem", color: "#cbd5e1", marginBottom: 8 }}>
+                          Decision Control on Test: LOW RISK{" "}
+                          <strong>{dc.decision_distribution_pct["LOW RISK"]}%</strong> | VERIFY{" "}
+                          <strong>{dc.decision_distribution_pct["VERIFICATION REQUIRED"]}%</strong> |
+                          HIGH RISK <strong>{dc.decision_distribution_pct["HIGH RISK"]}%</strong> |
+                          Catch Rate (w/ Verify):{" "}
+                          <strong>{dc.catch_rate_with_verification}</strong>
+                        </div>
+                      )}
+                      <ul className="reason-list" style={{ marginTop: 0 }}>
+                        {(paysimReport.eda_summary?.limitations || []).map((lim, idx) => (
+                          <li key={idx}>{lim}</li>
+                        ))}
+                      </ul>
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

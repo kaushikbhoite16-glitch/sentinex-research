@@ -1,0 +1,75 @@
+{
+  "dataset_file": "PS_20174392719_1491204439457_log.csv",
+  "dataset_size_mb": 470.67,
+  "total_raw_rows": 6362620,
+  "cleaned_rows": 6362604,
+  "dropped_invalid_rows": 16,
+  "missing_values": {
+    "step": 0,
+    "type": 0,
+    "amount": 0,
+    "nameOrig": 0,
+    "oldbalanceOrg": 0,
+    "nameDest": 0,
+    "oldbalanceDest": 0,
+    "isFraud": 0
+  },
+  "is_step_chronological": true,
+  "step_min": 1,
+  "step_max": 743,
+  "duration_days": 31.0,
+  "total_fraud": 8197,
+  "total_legitimate": 6354407,
+  "fraud_rate_pct": 0.1288,
+  "mean_tx_amount": 179862.36,
+  "mean_fraud_amount": 1470832.67,
+  "unique_originators": 6353291,
+  "originators_with_ge2_tx": 9298,
+  "originators_with_ge5_tx": 0,
+  "unique_destinations": 2722359,
+  "destinations_with_ge2_tx": 459656,
+  "destinations_with_ge5_tx": 280200,
+  "type_breakdown": [
+    {
+      "type": "CASH_IN",
+      "total_count": 1399284,
+      "fraud_count": 0,
+      "fraud_rate_pct": 0.0
+    },
+    {
+      "type": "CASH_OUT",
+      "total_count": 2237484,
+      "fraud_count": 4100,
+      "fraud_rate_pct": 0.1832
+    },
+    {
+      "type": "DEBIT",
+      "total_count": 41432,
+      "fraud_count": 0,
+      "fraud_rate_pct": 0.0
+    },
+    {
+      "type": "PAYMENT",
+      "total_count": 2151495,
+      "fraud_count": 0,
+      "fraud_rate_pct": 0.0
+    },
+    {
+      "type": "TRANSFER",
+      "total_count": 532909,
+      "fraud_count": 4097,
+      "fraud_rate_pct": 0.7688
+    }
+  ],
+  "excluded_leakage_columns": [
+    "newbalanceOrg",
+    "newbalanceDest",
+    "isFlaggedFraud"
+  ],
+  "limitations": [
+    "PaySim originators (nameOrig) are overwhelmingly single-use: 0 originators have >=5 transactions, so multi-window sender stability cannot activate on PaySim sender IDs.",
+    "PaySim fraud occurs exclusively in TRANSFER and CASH_OUT transactions; PAYMENT, CASH_IN, and DEBIT contain zero fraud labels.",
+    "Post-transaction balance columns (newbalanceOrg, newbalanceDest) and rule-flag column (isFlaggedFraud) are strictly excluded to prevent target leakage.",
+    "PaySim is a simulated mobile-money log (2017 schema) without device_id, IP, or geolocation fields."
+  ]
+}

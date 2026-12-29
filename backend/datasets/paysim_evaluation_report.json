@@ -1,0 +1,392 @@
+{
+  "dataset_name": "paysim",
+  "dataset_file": "PS_20174392719_1491204439457_log.csv",
+  "version_tag": "paysim_v1",
+  "primary_model_name": "xgboost",
+  "bundle_path": "C:\\sas\\backend\\trained_models\\paysim_bundle_v1.joblib",
+  "bundle_size_mb": 1.51,
+  "training_duration_sec": 251.06,
+  "splits": {
+    "chronological_rule": "Train: step 1..440 | Validation: step 441..595 | Test: step 596..743",
+    "train_raw_rows_in_window": 6009605,
+    "train_fraud_count": 4943,
+    "train_sampled_fit_rows": 194473,
+    "train_balanced_fit_rows": 231134,
+    "validation_rows": 234861,
+    "validation_fraud_count": 1620,
+    "test_rows": 118138,
+    "test_fraud_count": 1634
+  },
+  "eda_summary": {
+    "dataset_file": "PS_20174392719_1491204439457_log.csv",
+    "dataset_size_mb": 470.67,
+    "total_raw_rows": 6362620,
+    "cleaned_rows": 6362604,
+    "dropped_invalid_rows": 16,
+    "missing_values": {
+      "step": 0,
+      "type": 0,
+      "amount": 0,
+      "nameOrig": 0,
+      "oldbalanceOrg": 0,
+      "nameDest": 0,
+      "oldbalanceDest": 0,
+      "isFraud": 0
+    },
+    "is_step_chronological": true,
+    "step_min": 1,
+    "step_max": 743,
+    "duration_days": 31.0,
+    "total_fraud": 8197,
+    "total_legitimate": 6354407,
+    "fraud_rate_pct": 0.1288,
+    "mean_tx_amount": 179862.36,
+    "mean_fraud_amount": 1470832.67,
+    "unique_originators": 6353291,
+    "originators_with_ge2_tx": 9298,
+    "originators_with_ge5_tx": 0,
+    "unique_destinations": 2722359,
+    "destinations_with_ge2_tx": 459656,
+    "destinations_with_ge5_tx": 280200,
+    "type_breakdown": [
+      {
+        "type": "CASH_IN",
+        "total_count": 1399284,
+        "fraud_count": 0,
+        "fraud_rate_pct": 0.0
+      },
+      {
+        "type": "CASH_OUT",
+        "total_count": 2237484,
+        "fraud_count": 4100,
+        "fraud_rate_pct": 0.1832
+      },
+      {
+        "type": "DEBIT",
+        "total_count": 41432,
+        "fraud_count": 0,
+        "fraud_rate_pct": 0.0
+      },
+      {
+        "type": "PAYMENT",
+        "total_count": 2151495,
+        "fraud_count": 0,
+        "fraud_rate_pct": 0.0
+      },
+      {
+        "type": "TRANSFER",
+        "total_count": 532909,
+        "fraud_count": 4097,
+        "fraud_rate_pct": 0.7688
+      }
+    ],
+    "excluded_leakage_columns": [
+      "newbalanceOrg",
+      "newbalanceDest",
+      "isFlaggedFraud"
+    ],
+    "limitations": [
+      "PaySim originators (nameOrig) are overwhelmingly single-use: 0 originators have >=5 transactions, so multi-window sender stability cannot activate on PaySim sender IDs.",
+      "PaySim fraud occurs exclusively in TRANSFER and CASH_OUT transactions; PAYMENT, CASH_IN, and DEBIT contain zero fraud labels.",
+      "Post-transaction balance columns (newbalanceOrg, newbalanceDest) and rule-flag column (isFlaggedFraud) are strictly excluded to prevent target leakage.",
+      "PaySim is a simulated mobile-money log (2017 schema) without device_id, IP, or geolocation fields."
+    ]
+  },
+  "baseline_models": {
+    "logistic_regression": {
+      "validation": {
+        "accuracy": 0.9932,
+        "precision": 0.545,
+        "recall": 0.0673,
+        "f1_score": 0.1198,
+        "roc_auc": 0.9335,
+        "pr_auc": 0.1771,
+        "fpr": 0.0004,
+        "fnr": 0.9327,
+        "confusion_matrix": {
+          "tn": 233150,
+          "fp": 91,
+          "fn": 1511,
+          "tp": 109
+        }
+      },
+      "test": {
+        "accuracy": 0.9863,
+        "precision": 0.5279,
+        "recall": 0.1102,
+        "f1_score": 0.1823,
+        "roc_auc": 0.9316,
+        "pr_auc": 0.283,
+        "fpr": 0.0014,
+        "fnr": 0.8898,
+        "confusion_matrix": {
+          "tn": 116343,
+          "fp": 161,
+          "fn": 1454,
+          "tp": 180
+        }
+      }
+    },
+    "random_forest": {
+      "validation": {
+        "accuracy": 0.9942,
+        "precision": 0.6961,
+        "recall": 0.2728,
+        "f1_score": 0.392,
+        "roc_auc": 0.9501,
+        "pr_auc": 0.4144,
+        "fpr": 0.0008,
+        "fnr": 0.7272,
+        "confusion_matrix": {
+          "tn": 233048,
+          "fp": 193,
+          "fn": 1178,
+          "tp": 442
+        }
+      },
+      "test": {
+        "accuracy": 0.9896,
+        "precision": 0.9497,
+        "recall": 0.2656,
+        "f1_score": 0.4151,
+        "roc_auc": 0.9476,
+        "pr_auc": 0.5182,
+        "fpr": 0.0002,
+        "fnr": 0.7344,
+        "confusion_matrix": {
+          "tn": 116481,
+          "fp": 23,
+          "fn": 1200,
+          "tp": 434
+        }
+      }
+    },
+    "xgboost": {
+      "validation": {
+        "accuracy": 0.9933,
+        "precision": 0.5417,
+        "recall": 0.1802,
+        "f1_score": 0.2705,
+        "roc_auc": 0.951,
+        "pr_auc": 0.3113,
+        "fpr": 0.0011,
+        "fnr": 0.8198,
+        "confusion_matrix": {
+          "tn": 232994,
+          "fp": 247,
+          "fn": 1328,
+          "tp": 292
+        }
+      },
+      "test": {
+        "accuracy": 0.9886,
+        "precision": 0.936,
+        "recall": 0.1879,
+        "f1_score": 0.3129,
+        "roc_auc": 0.9473,
+        "pr_auc": 0.485,
+        "fpr": 0.0002,
+        "fnr": 0.8121,
+        "confusion_matrix": {
+          "tn": 116483,
+          "fp": 21,
+          "fn": 1327,
+          "tp": 307
+        }
+      }
+    }
+  },
+  "context_aware_models": {
+    "logistic_regression": {
+      "validation": {
+        "accuracy": 0.9958,
+        "precision": 0.8294,
+        "recall": 0.4981,
+        "f1_score": 0.6224,
+        "roc_auc": 0.9923,
+        "pr_auc": 0.6976,
+        "fpr": 0.0007,
+        "fnr": 0.5019,
+        "confusion_matrix": {
+          "tn": 233075,
+          "fp": 166,
+          "fn": 813,
+          "tp": 807
+        }
+      },
+      "test": {
+        "accuracy": 0.9924,
+        "precision": 0.8955,
+        "recall": 0.5141,
+        "f1_score": 0.6532,
+        "roc_auc": 0.9915,
+        "pr_auc": 0.7685,
+        "fpr": 0.0008,
+        "fnr": 0.4859,
+        "confusion_matrix": {
+          "tn": 116406,
+          "fp": 98,
+          "fn": 794,
+          "tp": 840
+        }
+      }
+    },
+    "random_forest": {
+      "validation": {
+        "accuracy": 0.999,
+        "precision": 0.9416,
+        "recall": 0.9056,
+        "f1_score": 0.9232,
+        "roc_auc": 0.9999,
+        "pr_auc": 0.9912,
+        "fpr": 0.0004,
+        "fnr": 0.0944,
+        "confusion_matrix": {
+          "tn": 233150,
+          "fp": 91,
+          "fn": 153,
+          "tp": 1467
+        }
+      },
+      "test": {
+        "accuracy": 0.9983,
+        "precision": 0.9705,
+        "recall": 0.907,
+        "f1_score": 0.9377,
+        "roc_auc": 0.9999,
+        "pr_auc": 0.9951,
+        "fpr": 0.0004,
+        "fnr": 0.093,
+        "confusion_matrix": {
+          "tn": 116459,
+          "fp": 45,
+          "fn": 152,
+          "tp": 1482
+        }
+      }
+    },
+    "xgboost": {
+      "validation": {
+        "accuracy": 0.9998,
+        "precision": 0.9753,
+        "recall": 1.0,
+        "f1_score": 0.9875,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9979,
+        "fpr": 0.0002,
+        "fnr": 0.0,
+        "confusion_matrix": {
+          "tn": 233200,
+          "fp": 41,
+          "fn": 0,
+          "tp": 1620
+        }
+      },
+      "test": {
+        "accuracy": 0.9998,
+        "precision": 0.9897,
+        "recall": 0.9994,
+        "f1_score": 0.9945,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9991,
+        "fpr": 0.0001,
+        "fnr": 0.0006,
+        "confusion_matrix": {
+          "tn": 116487,
+          "fp": 17,
+          "fn": 1,
+          "tp": 1633
+        }
+      }
+    }
+  },
+  "isolation_forest_test": {
+    "accuracy": 0.9656,
+    "precision": 0.1883,
+    "recall": 0.4492,
+    "f1_score": 0.2653,
+    "roc_auc": 0.8838,
+    "pr_auc": 0.1621,
+    "fpr": 0.0272,
+    "fnr": 0.5508,
+    "confusion_matrix": {
+      "tn": 113339,
+      "fp": 3165,
+      "fn": 900,
+      "tp": 734
+    }
+  },
+  "proposed_decision_control_test": {
+    "roc_auc": 1.0,
+    "pr_auc": 0.9991,
+    "automated_high_risk": {
+      "precision": 1.0,
+      "recall": 0.4492,
+      "f1_score": 0.6199,
+      "fpr": 0.0,
+      "confusion_matrix": {
+        "tn": 116504,
+        "fp": 0,
+        "fn": 900,
+        "tp": 734
+      }
+    },
+    "catch_rate_with_verification": 0.9994,
+    "decision_distribution_pct": {
+      "LOW RISK": 95.92,
+      "VERIFICATION REQUIRED": 3.45,
+      "HIGH RISK": 0.62
+    },
+    "evaluated_non_trivial_rows": 5794
+  },
+  "global_feature_importance": [
+    {
+      "feature": "amount_to_oldbalance_org_ratio",
+      "importance": 0.7018
+    },
+    {
+      "feature": "type_cash_in",
+      "importance": 0.0663
+    },
+    {
+      "feature": "log_oldbalance_org",
+      "importance": 0.048
+    },
+    {
+      "feature": "type_debit",
+      "importance": 0.0345
+    },
+    {
+      "feature": "log_amount",
+      "importance": 0.03
+    },
+    {
+      "feature": "type_transfer",
+      "importance": 0.0292
+    },
+    {
+      "feature": "amount",
+      "importance": 0.0291
+    },
+    {
+      "feature": "is_zero_oldbalance_orig",
+      "importance": 0.0106
+    },
+    {
+      "feature": "is_zero_oldbalance_dest",
+      "importance": 0.0075
+    },
+    {
+      "feature": "is_night_tx",
+      "importance": 0.0075
+    },
+    {
+      "feature": "type_cash_out",
+      "importance": 0.007
+    },
+    {
+      "feature": "type_payment",
+      "importance": 0.007
+    }
+  ]
+}

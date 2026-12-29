@@ -5,6 +5,10 @@ backend/.venv/
 .pytest_cache/
 backend/*.db
 backend/trained_models/*.joblib
+backend/datasets/PS_*.csv
+backend/datasets/*paysim*.csv
+backend/datasets/creditcard*.csv
+backend/datasets/bs*.csv
 backend/.env
 
 # Frontend
