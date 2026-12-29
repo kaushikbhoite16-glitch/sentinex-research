@@ -641,6 +641,14 @@ def get_paysim_evaluation_report() -> dict[str, Any]:
     return json.loads(eval_path.read_text(encoding="utf-8"))
 
 
+@router.get("/research/phase5")
+def get_phase5_validation_report() -> dict[str, Any]:
+    p5_path = settings.datasets_dir / "phase5_validation_report.json"
+    if not p5_path.exists():
+        raise HTTPException(status_code=404, detail="Phase 5 validation report not yet generated")
+    return json.loads(p5_path.read_text(encoding="utf-8"))
+
+
 @router.post("/model/retrain")
 def trigger_controlled_retrain(
     payload: RetrainRequest,

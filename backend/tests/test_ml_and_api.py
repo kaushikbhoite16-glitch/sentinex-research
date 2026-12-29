@@ -452,6 +452,47 @@ def test_api_end_to_end_and_feedback_rules(tmp_path, monkeypatch):
                 ps_res = client.get("/api/model/paysim")
                 assert ps_res.status_code == 200
                 assert ps_res.json()["dataset_name"] == "paysim"
+
+            # Phase 5 scientific validation report endpoint when present
+            if (settings.datasets_dir / "phase5_validation_report.json").exists():
+                p5_res = client.get("/api/research/phase5")
+                assert p5_res.status_code == 200
+                p5_body = p5_res.json()
+                assert "data_leakage_audit" in p5_body
+                assert "synthetic_longitudinal_benchmark" in p5_body
+                assert len(p5_body["synthetic_longitudinal_benchmark"]["ablation_study"]) == 5
     finally:
         app.dependency_overrides.clear()
         test_engine.dispose()
+
+
+def test_phase5_scientific_validation_helpers():
+    from app.research.phase5_validation import (
+        PAYSIM_HARDENED_FEATURES,
+        _calibration_and_brier,
+        _evaluate_synthetic_longitudinal_benchmark,
+        _sampled_pr_curve,
+    )
+    import numpy as np
+
+    # Typo fix verification: both spellings excluded
+    assert "newbalanceOrig" in PAYSIM_EXCLUDED_LEAKAGE_COLUMNS
+    assert "newbalanceDest" in PAYSIM_EXCLUDED_LEAKAGE_COLUMNS
+    assert "isFlaggedFraud" in PAYSIM_EXCLUDED_LEAKAGE_COLUMNS
+    assert "amount_to_oldbalance_org_ratio" not in PAYSIM_HARDENED_FEATURES
+
+    # PR curve & calibration helpers
+    y_true = np.array([0, 0, 0, 1, 1, 0, 1, 0, 1, 0])
+    y_prob = np.array([0.05, 0.12, 0.25, 0.85, 0.91, 0.18, 0.65, 0.30, 0.78, 0.10])
+    curve = _sampled_pr_curve(y_true, y_prob, num_points=11)
+    assert len(curve) == 11
+    cal = _calibration_and_brier(y_true, y_prob, n_bins=5)
+    assert 0.0 <= cal["brier_score"] <= 1.0
+    assert 0.0 <= cal["ece"] <= 1.0
+
+    # Controlled longitudinal synthetic ablation & stability run on real synthetic dataset
+    synth_path = settings.datasets_dir / "synthetic_upi_transactions.csv"
+    if synth_path.exists():
+        sb = _evaluate_synthetic_longitudinal_benchmark(synth_path, seed=42)
+        assert len(sb["ablation_study"]) == 5
+        assert sb["three_way_and_uncertainty"]["uncertainty_error_audit"]["total_binary_errors"] >= 0

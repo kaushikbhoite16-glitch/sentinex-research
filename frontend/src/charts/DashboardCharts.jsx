@@ -207,3 +207,134 @@ export function ExperimentComparisonChart({ experiments }) {
     </div>
   );
 }
+
+export function PrecisionRecallCurveChart({ models }) {
+  const colors = ["#60a5fa", "#10b981", "#f59e0b", "#f87171"];
+  const validModels = (models || []).filter((m) => Array.isArray(m.pr_curve) && m.pr_curve.length > 0);
+  const labels = validModels[0]?.pr_curve.map((pt) => pt.recall.toFixed(2)) || [];
+  const data = {
+    labels,
+    datasets: validModels.map((m, idx) => ({
+      label: `${m.model} (PR-AUC ${m.test?.pr_auc})`,
+      data: m.pr_curve.map((pt) => pt.precision),
+      borderColor: colors[idx % colors.length],
+      backgroundColor: "transparent",
+      borderWidth: 2,
+      pointRadius: 1.5,
+      tension: 0.25,
+    })),
+  };
+  return (
+    <div className="chart-box">
+      <Line
+        data={data}
+        options={{
+          ...commonOptions,
+          scales: {
+            x: {
+              ...commonOptions.scales.x,
+              title: { display: true, text: "Recall", color: "#94a3b8", font: { size: 11 } },
+            },
+            y: {
+              ...commonOptions.scales.y,
+              min: 0,
+              max: 1.02,
+              title: { display: true, text: "Precision", color: "#94a3b8", font: { size: 11 } },
+            },
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+export function CalibrationCurveChart({ series }) {
+  const valid = (series || []).filter((s) => s.points && s.points.length > 0);
+  const labels = ["0.0", "0.2", "0.4", "0.6", "0.8", "1.0"];
+  const colors = ["#34d399", "#60a5fa", "#f59e0b"];
+  const datasets = [
+    {
+      label: "Ideal Calibration",
+      data: labels.map((v) => ({ x: Number(v), y: Number(v) })),
+      borderColor: "rgba(148, 163, 184, 0.5)",
+      borderDash: [5, 5],
+      pointRadius: 0,
+      fill: false,
+    },
+    ...valid.map((s, idx) => ({
+      label: `${s.label} (Brier ${s.brier})`,
+      data: s.points.map((p) => ({ x: p.mean_pred, y: p.fraction_pos })),
+      borderColor: colors[idx % colors.length],
+      backgroundColor: colors[idx % colors.length],
+      borderWidth: 2,
+      pointRadius: 3.5,
+      tension: 0.15,
+    })),
+  ];
+
+  return (
+    <div className="chart-box">
+      <Line
+        data={{ datasets }}
+        options={{
+          ...commonOptions,
+          scales: {
+            x: {
+              type: "linear",
+              min: 0,
+              max: 1,
+              ticks: { color: "#94a3b8", font: { size: 11 } },
+              grid: { color: "rgba(148, 163, 184, 0.08)" },
+              title: { display: true, text: "Mean Predicted Fraud Probability", color: "#94a3b8", font: { size: 11 } },
+            },
+            y: {
+              min: 0,
+              max: 1.02,
+              ticks: { color: "#94a3b8", font: { size: 11 } },
+              grid: { color: "rgba(148, 163, 184, 0.08)" },
+              title: { display: true, text: "Empirical Fraud Rate", color: "#94a3b8", font: { size: 11 } },
+            },
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+export function AblationBarChart({ rows }) {
+  const data = {
+    labels: (rows || []).map((r) => r.model_id),
+    datasets: [
+      {
+        label: "Auto Precision",
+        data: (rows || []).map((r) => r.precision),
+        backgroundColor: "rgba(59, 130, 246, 0.8)",
+      },
+      {
+        label: "F1-Score",
+        data: (rows || []).map((r) => r.f1_score),
+        backgroundColor: "rgba(16, 185, 129, 0.8)",
+      },
+      {
+        label: "PR-AUC",
+        data: (rows || []).map((r) => r.pr_auc),
+        backgroundColor: "rgba(245, 158, 11, 0.8)",
+      },
+      {
+        label: "Catch Rate (w/ Verify)",
+        data: (rows || []).map((r) => r.catch_rate_with_verify),
+        backgroundColor: "rgba(168, 85, 247, 0.8)",
+      },
+      {
+        label: "Legit-Shift FPR",
+        data: (rows || []).map((r) => r.legit_shift_fpr),
+        backgroundColor: "rgba(239, 68, 68, 0.8)",
+      },
+    ],
+  };
+  return (
+    <div className="chart-box">
+      <Bar data={data} options={commonOptions} />
+    </div>
+  );
+}

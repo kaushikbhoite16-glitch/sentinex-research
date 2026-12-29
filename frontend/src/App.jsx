@@ -4,6 +4,7 @@ import {
   BarChart3,
   BellRing,
   Cpu,
+  FlaskConical,
   History,
   LayoutDashboard,
   Lock,
@@ -19,6 +20,7 @@ import HistoryPage from "./pages/HistoryPage";
 import FraudAnalysisPage from "./pages/FraudAnalysisPage";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
 import ModelPerformancePage from "./pages/ModelPerformancePage";
+import Phase5ValidationPage from "./pages/Phase5ValidationPage";
 import AlertsPage from "./pages/AlertsPage";
 
 const NAV_ITEMS = [
@@ -28,6 +30,7 @@ const NAV_ITEMS = [
   { id: "analysis", label: "Fraud Analysis", icon: BarChart3 },
   { id: "customer", label: "Customer Behaviour", icon: UserCheck },
   { id: "model", label: "Model Performance", icon: Cpu },
+  { id: "phase5", label: "Phase 5 Validation", icon: FlaskConical },
   { id: "alerts", label: "Alerts & Verification", icon: BellRing },
 ];
 
@@ -91,6 +94,8 @@ export default function App() {
         return <CustomerProfilePage />;
       case "model":
         return <ModelPerformancePage authUser={authUser} onRequestLogin={() => setShowLogin(true)} />;
+      case "phase5":
+        return <Phase5ValidationPage />;
       case "alerts":
         return <AlertsPage authUser={authUser} onRequestLogin={() => setShowLogin(true)} />;
       default:

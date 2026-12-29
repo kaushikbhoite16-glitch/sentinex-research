@@ -33,7 +33,7 @@ PAYSIM_REQUIRED_COLUMNS = {
     "amount",
     "nameOrig",
     "oldbalanceOrg",
-    "newbalanceOrg",
+    "newbalanceOrig",
     "nameDest",
     "oldbalanceDest",
     "newbalanceDest",
@@ -41,6 +41,7 @@ PAYSIM_REQUIRED_COLUMNS = {
 }
 
 PAYSIM_EXCLUDED_LEAKAGE_COLUMNS = [
+    "newbalanceOrig",
     "newbalanceOrg",
     "newbalanceDest",
     "isFlaggedFraud",
