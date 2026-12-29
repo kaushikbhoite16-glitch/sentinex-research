@@ -10,7 +10,7 @@ from sqlalchemy.orm import sessionmaker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.config import normalize_database_url, settings
+from app.config import Settings, normalize_database_url, settings
 from app.database import init_db as db_init_mod
 from app.database import session as db_session_mod
 from app.main import app
@@ -103,6 +103,12 @@ def test_postgres_url_normalization():
         normalize_database_url("sqlite:///./fraud_detection.db")
         == "sqlite:///./fraud_detection.db"
     )
+
+
+def test_cors_env_string_parsing(monkeypatch):
+    monkeypatch.setenv("FRAUD_CORS_ORIGINS", "https://sentinex-research.vercel.app/, https://preview.example.com")
+    cfg = Settings()
+    assert cfg.cors_origins == ["https://sentinex-research.vercel.app", "https://preview.example.com"]
 
 
 def test_api_end_to_end_and_feedback_rules(tmp_path, monkeypatch):
