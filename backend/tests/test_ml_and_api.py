@@ -1,0 +1,358 @@
+from datetime import datetime, timezone
+from pathlib import Path
+import sys
+import uuid
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.config import normalize_database_url, settings
+from app.database import init_db as db_init_mod
+from app.database import session as db_session_mod
+from app.main import app
+import app.main as app_main_mod
+from app.ml.pipelines import (
+    prepare_banksim_pipeline,
+    prepare_creditcard_pipeline,
+    prepare_paysim_pipeline,
+)
+
+
+def test_separate_dataset_pipeline_adapters():
+    # PaySim adapter validation & featurization
+    paysim_df = pd.DataFrame(
+        [
+            {
+                "step": 1,
+                "type": "TRANSFER",
+                "amount": 1500.0,
+                "nameOrig": "C100",
+                "oldbalanceOrg": 5000.0,
+                "newbalanceOrig": 3500.0,
+                "nameDest": "C200",
+                "oldbalanceDest": 0.0,
+                "newbalanceDest": 1500.0,
+                "isFraud": 0,
+            },
+            {
+                "step": 2,
+                "type": "CASH_OUT",
+                "amount": 4900.0,
+                "nameOrig": "C100",
+                "oldbalanceOrg": 5000.0,
+                "newbalanceOrig": 100.0,
+                "nameDest": "C300",
+                "oldbalanceDest": 0.0,
+                "newbalanceDest": 4900.0,
+                "isFraud": 1,
+            },
+        ]
+    )
+    prep_ps = prepare_paysim_pipeline(paysim_df)
+    assert prep_ps.dataset_name == "paysim"
+    assert len(prep_ps.feature_df) == 2
+
+    # BankSim adapter
+    banksim_df = pd.DataFrame(
+        [
+            {
+                "step": 1,
+                "customer": "'C1'",
+                "age": "'2'",
+                "gender": "'M'",
+                "zipcodeOri": "'28007'",
+                "merchant": "'M1'",
+                "zipMerchant": "'28007'",
+                "category": "'es_transportation'",
+                "amount": 45.0,
+                "fraud": 0,
+            }
+        ]
+    )
+    prep_bs = prepare_banksim_pipeline(banksim_df)
+    assert prep_bs.dataset_name == "banksim"
+    assert len(prep_bs.feature_df) == 1
+
+    # Credit Card ULB adapter
+    cc_row = {"Time": 120.0, "Amount": 250.0, "Class": 0}
+    for i in range(1, 29):
+        cc_row[f"V{i}"] = 0.1 * i
+    prep_cc = prepare_creditcard_pipeline(pd.DataFrame([cc_row]))
+    assert prep_cc.dataset_name == "creditcard"
+    assert "V1" in prep_cc.full_feature_names
+
+    # Invalid schema raises ValueError cleanly
+    with pytest.raises(ValueError):
+        prepare_paysim_pipeline(pd.DataFrame([{"wrong": 1}]))
+
+
+def test_postgres_url_normalization():
+    assert (
+        normalize_database_url("postgres://u:p@db.render.com:5432/app")
+        == "postgresql+psycopg://u:p@db.render.com:5432/app"
+    )
+    assert (
+        normalize_database_url("postgresql://u:p@db.render.com:5432/app")
+        == "postgresql+psycopg://u:p@db.render.com:5432/app"
+    )
+    assert (
+        normalize_database_url("sqlite:///./fraud_detection.db")
+        == "sqlite:///./fraud_detection.db"
+    )
+
+
+def test_api_end_to_end_and_feedback_rules(tmp_path, monkeypatch):
+    test_db_path = tmp_path / "test_fraud.db"
+    test_engine = create_engine(
+        f"sqlite:///{test_db_path.as_posix()}",
+        connect_args={"check_same_thread": False},
+        future=True,
+    )
+    TestSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine, future=True)
+
+    monkeypatch.setattr(db_session_mod, "engine", test_engine)
+    monkeypatch.setattr(db_session_mod, "SessionLocal", TestSessionLocal)
+    monkeypatch.setattr(db_init_mod, "engine", test_engine)
+    monkeypatch.setattr(app_main_mod, "SessionLocal", TestSessionLocal)
+
+    def _override_get_db():
+        db = TestSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[db_session_mod.get_db] = _override_get_db
+    try:
+        with TestClient(app) as client:
+            # 1. Health & metrics
+            h = client.get("/api/health")
+            assert h.status_code == 200
+            assert h.json()["model_loaded"] is True
+
+            m = client.get("/api/model/metrics")
+            assert m.status_code == 200
+            assert m.json()["active_version"]["test_size"] > 0
+
+            exp = client.get("/api/experiments")
+            assert exp.status_code == 200
+            assert len(exp.json()["experiments"]) == 4
+
+            # 2. Validation edge cases
+            bad_amt = client.post(
+                "/api/transactions",
+                json={
+                    "customer_id": "CUST_001",
+                    "receiver_id": "RCV_1",
+                    "amount": -50,
+                    "transaction_type": "P2P",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+            assert bad_amt.status_code == 422
+
+            # 3. Unseen customer dry-run & live transaction submission
+            unseen_id = f"UNSEEN_TEST_{uuid.uuid4().hex[:6]}"
+            tx_res = client.post(
+                "/api/transactions",
+                json={
+                    "customer_id": unseen_id,
+                    "receiver_id": "MERCH_ALPHA",
+                    "amount": 1200.0,
+                    "transaction_type": "P2P",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "device_id": "AND-TEST-01",
+                    "location": "Pune",
+                },
+            )
+            assert tx_res.status_code == 200
+            tx_body = tx_res.json()
+            tx_uid = tx_body["transaction_uid"]
+            assert tx_body["is_trusted_history"] is False
+            assert tx_body["verification_status"] == "PENDING"
+            assert tx_body["prediction"]["final_decision"] in (
+                "LOW RISK",
+                "HIGH RISK",
+                "VERIFICATION REQUIRED",
+            )
+
+            # Verify profile was NOT mutated before feedback
+            beh_before = client.get(f"/api/customers/{unseen_id}/behaviour")
+            assert beh_before.status_code == 200
+            assert beh_before.json()["profile"]["trusted_tx_count"] == 0
+
+            # 3b. Unauthenticated feedback and audit-log access must be blocked (401)
+            unauth_fb = client.post(
+                "/api/feedback",
+                json={"transaction_uid": tx_uid, "outcome": "UNRESOLVED"},
+            )
+            assert unauth_fb.status_code == 401
+            assert client.get("/api/audit-logs").status_code == 401
+
+            # Login as analyst and admin
+            analyst_login = client.post(
+                "/api/auth/login",
+                json={"username": settings.analyst_username, "password": settings.analyst_password},
+            )
+            assert analyst_login.status_code == 200
+            analyst_headers = {"Authorization": f"Bearer {analyst_login.json()['access_token']}"}
+
+            admin_login = client.post(
+                "/api/auth/login",
+                json={"username": settings.admin_username, "password": settings.admin_password},
+            )
+            assert admin_login.status_code == 200
+            admin_headers = {"Authorization": f"Bearer {admin_login.json()['access_token']}"}
+
+            # Analyst cannot invoke admin-only retrain/rollback (403)
+            forbidden_retrain = client.post(
+                "/api/model/retrain",
+                json={"dataset_name": "synthetic_upi", "include_verified_feedback": True},
+                headers=analyst_headers,
+            )
+            assert forbidden_retrain.status_code == 403
+
+            # 4. Mark UNRESOLVED -> trusted_tx_count must stay 0
+            fb_unres = client.post(
+                "/api/feedback",
+                json={
+                    "transaction_uid": tx_uid,
+                    "outcome": "UNRESOLVED",
+                    "notes": "Customer unreachable",
+                },
+                headers=analyst_headers,
+            )
+            assert fb_unres.status_code == 200
+            assert fb_unres.json()["profile_updated"] is False
+            assert fb_unres.json()["trusted_tx_count"] == 0
+
+            # 5. Mark VERIFIED_LEGITIMATE -> trusted_tx_count becomes 1
+            fb_legit = client.post(
+                "/api/feedback",
+                json={
+                    "transaction_uid": tx_uid,
+                    "outcome": "VERIFIED_LEGITIMATE",
+                    "notes": "OTP confirmed by customer",
+                },
+                headers=analyst_headers,
+            )
+            assert fb_legit.status_code == 200
+            assert fb_legit.json()["profile_updated"] is True
+            assert fb_legit.json()["trusted_tx_count"] == 1
+
+            # 6. Subsequent fraud submission marked CONFIRMED_FRAUD -> must NOT increment trusted_tx_count
+            tx2_res = client.post(
+                "/api/transactions",
+                json={
+                    "customer_id": unseen_id,
+                    "receiver_id": "MULE_999",
+                    "amount": 55000.0,
+                    "transaction_type": "BANK_TRANSFER",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+            assert tx2_res.status_code == 200
+            tx2_uid = tx2_res.json()["transaction_uid"]
+
+            fb_fraud = client.post(
+                "/api/feedback",
+                json={
+                    "transaction_uid": tx2_uid,
+                    "outcome": "CONFIRMED_FRAUD",
+                    "notes": "Confirmed account compromise",
+                },
+                headers=admin_headers,
+            )
+            assert fb_fraud.status_code == 200
+            assert fb_fraud.json()["profile_updated"] is False
+            assert fb_fraud.json()["trusted_tx_count"] == 1
+
+            # 7. Dashboard summary, analytics, history filter, dry-run predict & 404 edge cases
+            dash = client.get("/api/dashboard/summary")
+            assert dash.status_code == 200
+            assert dash.json()["total_transactions"] >= 2
+
+            ana = client.get("/api/dashboard/analytics")
+            assert ana.status_code == 200
+            assert "risk_distribution" in ana.json()
+
+            dry = client.post(
+                "/api/predict",
+                json={
+                    "customer_id": "CUST_001",
+                    "receiver_id": "RCV_001_1",
+                    "amount": 900.0,
+                    "transaction_type": "P2P",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+            assert dry.status_code == 200
+            assert dry.json()["dry_run"] is True
+
+            hist_res = client.get(f"/api/transactions?search={tx_uid}")
+            assert hist_res.status_code == 200
+            assert hist_res.json()["total"] == 1
+
+            not_found = client.get("/api/transactions/DOES_NOT_EXIST_999")
+            assert not_found.status_code == 404
+
+            empty_str = client.post(
+                "/api/transactions",
+                json={
+                    "customer_id": "   ",
+                    "receiver_id": "RCV_1",
+                    "amount": 100.0,
+                    "transaction_type": "P2P",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+            assert empty_str.status_code == 422
+
+            # Missing required fields -> 422
+            missing_field = client.post(
+                "/api/transactions",
+                json={"customer_id": "CUST_001", "amount": 500.0},
+            )
+            assert missing_field.status_code == 422
+
+            # Invalid transaction_type -> 422
+            bad_type = client.post(
+                "/api/transactions",
+                json={
+                    "customer_id": "CUST_001",
+                    "receiver_id": "RCV_1",
+                    "amount": 500.0,
+                    "transaction_type": "INVALID_TYPE",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+            assert bad_type.status_code == 422
+
+            # Non-UTC offset timestamp normalization (+05:30 -> UTC)
+            tz_res = client.post(
+                "/api/transactions",
+                json={
+                    "customer_id": unseen_id,
+                    "receiver_id": "MERCH_ALPHA",
+                    "amount": 1150.0,
+                    "transaction_type": "p2p",
+                    "timestamp": "2026-12-29T19:30:00+05:30",
+                },
+            )
+            assert tz_res.status_code == 200
+            assert tz_res.json()["transaction_type"] == "P2P"
+            assert tz_res.json()["timestamp"].startswith("2026-12-29T14:00:00")
+
+            # Audit log contains recorded events (authorized)
+            logs = client.get("/api/audit-logs?limit=10", headers=analyst_headers)
+            assert logs.status_code == 200
+            event_types = {item["event_type"] for item in logs.json()["items"]}
+            assert "FEEDBACK_RECORDED" in event_types
+            assert "TRANSACTION_EVALUATED" in event_types
+    finally:
+        app.dependency_overrides.clear()
+        test_engine.dispose()

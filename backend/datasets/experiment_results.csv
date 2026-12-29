@@ -1,0 +1,5 @@
+experiment_id,experiment_name,precision,recall,f1_score,pr_auc,roc_auc,fpr,fnr,verification_required_pct,catch_rate_with_verification,legit_shift_false_positive_rate,inference_latency_ms
+EXP_1,Traditional Supervised (Base Features),0.704,0.9462,0.8073,0.8242,0.9916,0.0303,0.0538,0.0,0.9462,0.1885,0.021
+EXP_2,Supervised + Isolation Forest Anomaly,0.6769,0.9462,0.7892,0.9513,0.9957,0.0344,0.0538,0.0,0.9462,0.199,0.0455
+EXP_3,Supervised + Behavioural Features,1.0,0.9247,0.9609,0.9947,0.9996,0.0,0.0753,0.0,0.9247,0.0,0.0209
+EXP_4,Proposed (Stability + Uncertainty Control),1.0,0.8495,0.9186,0.9947,0.9996,0.0,0.1505,7.61,1.0,0.0,0.1909

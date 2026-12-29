@@ -1,0 +1,38 @@
+databases:
+  - name: sentinex-postgres
+    plan: free
+    databaseName: sentinex_fraud
+    user: sentinex_user
+
+services:
+  - type: web
+    name: sentinex-research-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python run_bootstrap.py --artifacts-only
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FRAUD_ENVIRONMENT
+        value: production
+      - key: FRAUD_DATABASE_URL
+        fromDatabase:
+          name: sentinex-postgres
+          property: connectionString
+      - key: FRAUD_AUTH_SECRET
+        generateValue: true
+      - key: FRAUD_ADMIN_USERNAME
+        value: admin
+      - key: FRAUD_ADMIN_PASSWORD
+        sync: false
+      - key: FRAUD_ANALYST_USERNAME
+        value: analyst
+      - key: FRAUD_ANALYST_PASSWORD
+        sync: false
+      - key: FRAUD_CORS_ORIGINS
+        sync: false
+      - key: FRAUD_RATE_LIMIT_PER_MINUTE
+        value: "120"

@@ -1,0 +1,19 @@
+# Python / Backend
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/*.db
+backend/trained_models/*.joblib
+backend/.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+
+# Local IDE / OS
+.vercel/
+.DS_Store
+Thumbs.db

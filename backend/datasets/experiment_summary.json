@@ -1,0 +1,74 @@
+{
+  "dataset_name": "synthetic_upi",
+  "train_size": 3065,
+  "test_size": 1314,
+  "test_fraud_count": 93,
+  "csv_path": "C:\\sas\\backend\\datasets\\experiment_results.csv",
+  "limitations": [
+    "Results are measured on a chronological 70/30 split of the synthetic research dataset.",
+    "EXP_4 precision/FPR reflect automated HIGH RISK blocks only, while catch_rate_with_verification measures frauds caught across both HIGH RISK and VERIFICATION REQUIRED.",
+    "Synthetic fraud prevalence (~5-6%) is higher than real-world UPI fraud rates (<0.1%) to ensure stable metric estimation."
+  ],
+  "experiments": [
+    {
+      "experiment_id": "EXP_1",
+      "experiment_name": "Traditional Supervised (Base Features)",
+      "precision": 0.704,
+      "recall": 0.9462,
+      "f1_score": 0.8073,
+      "pr_auc": 0.8242,
+      "roc_auc": 0.9916,
+      "fpr": 0.0303,
+      "fnr": 0.0538,
+      "verification_required_pct": 0.0,
+      "catch_rate_with_verification": 0.9462,
+      "legit_shift_false_positive_rate": 0.1885,
+      "inference_latency_ms": 0.021
+    },
+    {
+      "experiment_id": "EXP_2",
+      "experiment_name": "Supervised + Isolation Forest Anomaly",
+      "precision": 0.6769,
+      "recall": 0.9462,
+      "f1_score": 0.7892,
+      "pr_auc": 0.9513,
+      "roc_auc": 0.9957,
+      "fpr": 0.0344,
+      "fnr": 0.0538,
+      "verification_required_pct": 0.0,
+      "catch_rate_with_verification": 0.9462,
+      "legit_shift_false_positive_rate": 0.199,
+      "inference_latency_ms": 0.0455
+    },
+    {
+      "experiment_id": "EXP_3",
+      "experiment_name": "Supervised + Behavioural Features",
+      "precision": 1.0,
+      "recall": 0.9247,
+      "f1_score": 0.9609,
+      "pr_auc": 0.9947,
+      "roc_auc": 0.9996,
+      "fpr": 0.0,
+      "fnr": 0.0753,
+      "verification_required_pct": 0.0,
+      "catch_rate_with_verification": 0.9247,
+      "legit_shift_false_positive_rate": 0.0,
+      "inference_latency_ms": 0.0209
+    },
+    {
+      "experiment_id": "EXP_4",
+      "experiment_name": "Proposed (Stability + Uncertainty Control)",
+      "precision": 1.0,
+      "recall": 0.8495,
+      "f1_score": 0.9186,
+      "pr_auc": 0.9947,
+      "roc_auc": 0.9996,
+      "fpr": 0.0,
+      "fnr": 0.1505,
+      "verification_required_pct": 7.61,
+      "catch_rate_with_verification": 1.0,
+      "legit_shift_false_positive_rate": 0.0,
+      "inference_latency_ms": 0.1909
+    }
+  ]
+}
