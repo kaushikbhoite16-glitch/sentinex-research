@@ -45,26 +45,27 @@ def _b64url_decode(text: str) -> bytes:
 
 def authenticate_credentials(username: str, password: str) -> AuthenticatedUser | None:
     user_clean = username.strip()
-    if settings.is_production and (
-        settings.admin_password == "SentinexAdmin!2026"
-        or settings.analyst_password == "SentinexAnalyst!2026"
-    ):
-        # Allow env-configured passwords only; fail closed if default dev passwords are left unchanged in prod
-        env_admin_pw = os.getenv("FRAUD_ADMIN_PASSWORD")
-        env_analyst_pw = os.getenv("FRAUD_ANALYST_PASSWORD")
-        if not env_admin_pw and not env_analyst_pw:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Production authentication credentials are not configured.",
-            )
 
-    if hmac.compare_digest(user_clean, settings.admin_username) and hmac.compare_digest(
-        password, settings.admin_password
+    admin_allowed = (not settings.is_production) or bool(os.getenv("FRAUD_ADMIN_PASSWORD"))
+    analyst_allowed = (not settings.is_production) or bool(os.getenv("FRAUD_ANALYST_PASSWORD"))
+
+    if settings.is_production and not admin_allowed and not analyst_allowed:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Production authentication credentials are not configured.",
+        )
+
+    if (
+        admin_allowed
+        and hmac.compare_digest(user_clean, settings.admin_username)
+        and hmac.compare_digest(password, settings.admin_password)
     ):
         return AuthenticatedUser(username=user_clean, role="admin")
 
-    if hmac.compare_digest(user_clean, settings.analyst_username) and hmac.compare_digest(
-        password, settings.analyst_password
+    if (
+        analyst_allowed
+        and hmac.compare_digest(user_clean, settings.analyst_username)
+        and hmac.compare_digest(password, settings.analyst_password)
     ):
         return AuthenticatedUser(username=user_clean, role="analyst")
 

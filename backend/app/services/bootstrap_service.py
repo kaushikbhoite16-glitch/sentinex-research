@@ -260,10 +260,9 @@ def _seed_initial_transactions(
             is_trusted_history=not is_fraud,
         )
         db.add(tx)
-        db.flush()
         db.add(
             Prediction(
-                transaction_id=tx.id,
+                transaction=tx,
                 model_version=predictor.version_tag,
                 fraud_probability=p_val,
                 uncalibrated_probability=p_val,
@@ -289,7 +288,7 @@ def _seed_initial_transactions(
         )
         db.add(
             VerifiedOutcome(
-                transaction_id=tx.id,
+                transaction=tx,
                 outcome="CONFIRMED_FRAUD" if is_fraud else "VERIFIED_LEGITIMATE",
                 reviewer="historical_seed",
                 notes=f"Seeded benchmark ground truth ({row.get('pattern_tag', 'historical')}).",
