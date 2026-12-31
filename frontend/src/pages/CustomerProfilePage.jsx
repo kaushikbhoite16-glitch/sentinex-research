@@ -62,15 +62,15 @@ export default function CustomerProfilePage() {
           {profileData && (
             <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: "0.84rem" }}>
               <div>
-                <div style={{ color: "#94a3b8" }}>Home Location</div>
+                <div style={{ color: "var(--text-secondary)" }}>Home Location</div>
                 <strong>{profileData.customer.home_location || "N/A"}</strong>
               </div>
               <div>
-                <div style={{ color: "#94a3b8" }}>Primary Device</div>
+                <div style={{ color: "var(--text-secondary)" }}>Primary Device</div>
                 <strong>{profileData.customer.primary_device_id || "N/A"}</strong>
               </div>
               <div>
-                <div style={{ color: "#94a3b8" }}>Trusted Profile Source</div>
+                <div style={{ color: "var(--text-secondary)" }}>Trusted Profile Source</div>
                 <strong>{prof?.last_updated_source || "N/A"}</strong>
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function CustomerProfilePage() {
                   ))}
                 </div>
               )}
-              <p style={{ fontSize: "0.82rem", color: "#94a3b8" }}>{stab?.interpretation}</p>
+              <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>{stab?.interpretation}</p>
               <ul className="reason-list">
                 {(prof.detected_changes || []).map((c, idx) => (
                   <li key={idx}>{c}</li>

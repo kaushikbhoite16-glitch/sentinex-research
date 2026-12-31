@@ -101,7 +101,7 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
             <h3 className="card-title">
               Active Model Version: <code>{active.version_tag}</code> ({active.primary_model_name})
             </h3>
-            <div style={{ fontSize: "0.82rem", color: "#94a3b8", marginTop: 4 }}>
+            <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: 4 }}>
               Dataset: <strong>{active.dataset_name}</strong> | Chronological Train Size:{" "}
               <strong>{active.train_size}</strong> ({active.metrics?.train_fraud_count} fraud) |
               Held-Out Test Size: <strong>{active.test_size}</strong> (
@@ -113,7 +113,7 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
             {actionBusy ? "Processing..." : "Controlled Retrain (Verified Only)"}
           </button>
         </div>
-        <div style={{ fontSize: "0.8rem", color: "#94a3b8" }}>
+        <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
           Calibrated probability estimates via cross-validated sigmoid calibration on training split
           only. Models do not retrain automatically per transaction.
         </div>
@@ -142,25 +142,25 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
           </div>
           <div className="cm-grid">
             <div className="cm-cell">
-              <div className="val" style={{ color: "#34d399" }}>
+              <div className="val" style={{ color: "var(--low-green-text)" }}>
                 {cm.tn ?? 0}
               </div>
               <div className="lbl">True Negative (Legitimate Cleared)</div>
             </div>
             <div className="cm-cell">
-              <div className="val" style={{ color: "#fbbf24" }}>
+              <div className="val" style={{ color: "var(--verify-amber-text)" }}>
                 {cm.fp ?? 0}
               </div>
               <div className="lbl">False Positive (False Alarm)</div>
             </div>
             <div className="cm-cell">
-              <div className="val" style={{ color: "#f87171" }}>
+              <div className="val" style={{ color: "var(--high-red-text)" }}>
                 {cm.fn ?? 0}
               </div>
               <div className="lbl">False Negative (Missed Fraud)</div>
             </div>
             <div className="cm-cell">
-              <div className="val" style={{ color: "#93c5fd" }}>
+              <div className="val" style={{ color: "var(--accent-blue-text)" }}>
                 {cm.tp ?? 0}
               </div>
               <div className="lbl">True Positive (Fraud Caught)</div>
@@ -320,7 +320,7 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
                 <h3 className="card-title">
                   PaySim Benchmark Integration: <code>{paysimReport.dataset_file}</code>
                 </h3>
-                <div style={{ fontSize: "0.82rem", color: "#94a3b8", marginTop: 4 }}>
+                <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: 4 }}>
                   Primary PaySim Model: <strong>{paysimReport.primary_model_name}</strong> | Bundle:{" "}
                   <code>{paysimReport.version_tag}</code> ({paysimReport.bundle_size_mb} MB) |{" "}
                   {paysimReport.splits?.chronological_rule}
@@ -332,7 +332,7 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
             </div>
 
             <div className="kpi-grid" style={{ marginBottom: 14 }}>
-              <div className="card kpi-card" style={{ background: "#0f172a" }}>
+              <div className="card kpi-card" style={{ background: "var(--bg-inset)" }}>
                 <div className="kpi-label">Total PaySim Rows</div>
                 <div className="kpi-value" style={{ fontSize: "1.35rem" }}>
                   {Number(paysimReport.eda_summary?.total_raw_rows || 0).toLocaleString()}
@@ -341,9 +341,9 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
                   Dropped {paysimReport.eda_summary?.dropped_invalid_rows || 0} invalid (amount &lt;= 0)
                 </div>
               </div>
-              <div className="card kpi-card" style={{ background: "#0f172a" }}>
+              <div className="card kpi-card" style={{ background: "var(--bg-inset)" }}>
                 <div className="kpi-label">Fraud Prevalence</div>
-                <div className="kpi-value" style={{ fontSize: "1.35rem", color: "#f87171" }}>
+                <div className="kpi-value" style={{ fontSize: "1.35rem", color: "var(--high-red-text)" }}>
                   {paysimReport.eda_summary?.fraud_rate_pct}%
                 </div>
                 <div className="kpi-sub">
@@ -351,7 +351,7 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
                   {paysimReport.eda_summary?.duration_days} days
                 </div>
               </div>
-              <div className="card kpi-card" style={{ background: "#0f172a" }}>
+              <div className="card kpi-card" style={{ background: "var(--bg-inset)" }}>
                 <div className="kpi-label">Validation Split</div>
                 <div className="kpi-value" style={{ fontSize: "1.35rem" }}>
                   {Number(paysimReport.splits?.validation_rows || 0).toLocaleString()}
@@ -360,7 +360,7 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
                   {Number(paysimReport.splits?.validation_fraud_count || 0).toLocaleString()} frauds (natural prior)
                 </div>
               </div>
-              <div className="card kpi-card" style={{ background: "#0f172a" }}>
+              <div className="card kpi-card" style={{ background: "var(--bg-inset)" }}>
                 <div className="kpi-label">Held-Out Test Split</div>
                 <div className="kpi-value" style={{ fontSize: "1.35rem" }}>
                   {Number(paysimReport.splits?.test_rows || 0).toLocaleString()}
@@ -443,32 +443,32 @@ export default function ModelPerformancePage({ authUser, onRequestLogin }) {
                     <>
                       <div className="cm-grid" style={{ marginTop: 8, marginBottom: 12 }}>
                         <div className="cm-cell">
-                          <div className="val" style={{ color: "#34d399" }}>
+                          <div className="val" style={{ color: "var(--low-green-text)" }}>
                             {Number(pCm.tn || 0).toLocaleString()}
                           </div>
                           <div className="lbl">True Negative</div>
                         </div>
                         <div className="cm-cell">
-                          <div className="val" style={{ color: "#fbbf24" }}>
+                          <div className="val" style={{ color: "var(--verify-amber-text)" }}>
                             {Number(pCm.fp || 0).toLocaleString()}
                           </div>
                           <div className="lbl">False Positive</div>
                         </div>
                         <div className="cm-cell">
-                          <div className="val" style={{ color: "#f87171" }}>
+                          <div className="val" style={{ color: "var(--high-red-text)" }}>
                             {Number(pCm.fn || 0).toLocaleString()}
                           </div>
                           <div className="lbl">False Negative</div>
                         </div>
                         <div className="cm-cell">
-                          <div className="val" style={{ color: "#93c5fd" }}>
+                          <div className="val" style={{ color: "var(--accent-blue-text)" }}>
                             {Number(pCm.tp || 0).toLocaleString()}
                           </div>
                           <div className="lbl">True Positive</div>
                         </div>
                       </div>
                       {dc.decision_distribution_pct && (
-                        <div style={{ fontSize: "0.82rem", color: "#cbd5e1", marginBottom: 8 }}>
+                        <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginBottom: 8 }}>
                           Decision Control on Test: LOW RISK{" "}
                           <strong>{dc.decision_distribution_pct["LOW RISK"]}%</strong> | VERIFY{" "}
                           <strong>{dc.decision_distribution_pct["VERIFICATION REQUIRED"]}%</strong> |

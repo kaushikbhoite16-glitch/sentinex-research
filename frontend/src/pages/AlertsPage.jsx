@@ -121,20 +121,20 @@ export default function AlertsPage({ authUser, onRequestLogin }) {
                       <div>
                         <code>{a.transaction_uid}</code>
                       </div>
-                      <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                      <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
                         {new Date(a.timestamp).toLocaleString()}
                       </div>
                     </td>
                     <td>
                       <div>{a.customer_id}</div>
-                      <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                      <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
                         → {a.receiver_id}
                       </div>
                     </td>
                     <td>₹{Number(a.amount).toLocaleString("en-IN")}</td>
                     <td>
                       <DecisionBadge decision={a.decision_type} />
-                      <div style={{ fontSize: "0.75rem", color: "#cbd5e1", marginTop: 6 }}>
+                      <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: 6 }}>
                         Prob: {(a.fraud_probability * 100).toFixed(1)}% | Anom:{" "}
                         {a.anomaly_score.toFixed(2)} | Unc: {a.uncertainty_score.toFixed(2)}
                       </div>
@@ -147,7 +147,7 @@ export default function AlertsPage({ authUser, onRequestLogin }) {
                     </td>
                     <td>
                       <VerificationBadge status={a.verification_status} />
-                      <div style={{ fontSize: "0.74rem", color: "#94a3b8", marginTop: 4 }}>
+                      <div style={{ fontSize: "0.74rem", color: "var(--text-secondary)", marginTop: 4 }}>
                         Alert: {a.status}
                       </div>
                     </td>
@@ -224,7 +224,7 @@ export default function AlertsPage({ authUser, onRequestLogin }) {
                       <code>{log.entity_id}</code>
                     </td>
                     <td>{log.actor}</td>
-                    <td style={{ fontSize: "0.78rem", color: "#94a3b8" }}>
+                    <td style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                       <code>{JSON.stringify(log.details)}</code>
                     </td>
                   </tr>

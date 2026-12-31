@@ -1,13 +1,42 @@
 import React, { useEffect, useState } from "react";
-import { Play, Sparkles } from "lucide-react";
+import { CheckCircle2, Play, ShieldAlert, Sparkles } from "lucide-react";
 import { api } from "../services/api";
-import { DecisionBadge, StabilityDisplay } from "../components/DecisionBadge";
+import { DecisionBadge, StabilityDisplay, VerificationBadge } from "../components/DecisionBadge";
+import { CollapsibleSection, InfoTooltip } from "../components/InfoTooltip";
 
 function toLocalInputValue(dateObj) {
   const pad = (n) => String(n).padStart(2, "0");
   return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(
     dateObj.getDate()
   )}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+}
+
+function getRecommendedAction(decision) {
+  if (decision === "LOW RISK") {
+    return {
+      title: "Recommended Next Action: Allow Simulated Transfer Automatically",
+      detail:
+        "Signals align with the customer's baseline and model confidence is strong. No friction is needed.",
+      cls: "inset-card",
+      border: "var(--low-green)",
+    };
+  }
+  if (decision === "HIGH RISK") {
+    return {
+      title: "Recommended Next Action: Hold Transfer & Flag for Fraud Review",
+      detail:
+        "Strong suspicious risk corroborated by anomaly or behavioural deviation. Requires analyst confirmation before updating customer status.",
+      cls: "inset-card",
+      border: "var(--high-red)",
+    };
+  }
+  return {
+    title: "Recommended Next Action: Request Step-Up Verification (OTP / Customer Confirmation)",
+    detail:
+      "The system detected uncertainty, sparse history, or a behavioural shift. A simulated verification decision pauses automatic approval until confirmed as legitimate or fraudulent.",
+    cls: "inset-card",
+    border: "var(--verify-amber)",
+  };
 }
 
 export default function SimulatorPage() {
@@ -24,14 +53,12 @@ export default function SimulatorPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
-  const [modeNote, setModeNote] = useState("");
+  const [isDryRun, setIsDryRun] = useState(false);
 
   useEffect(() => {
     api
       .getCustomers()
-      .then((res) => {
-        setCustomers(res.customers || []);
-      })
+      .then((res) => setCustomers(res.customers || []))
       .catch(() => {});
   }, []);
 
@@ -138,11 +165,7 @@ export default function SimulatorPage() {
         ? await api.submitTransaction(payload)
         : await api.predictDryRun(payload);
       setResult(res);
-      setModeNote(
-        persist
-          ? `Transaction ${res.transaction_uid} persisted as PENDING review (does not mutate trusted profile until verified).`
-          : "Dry-run preview completed (database not modified)."
-      );
+      setIsDryRun(!persist);
     } catch (err) {
       setError(err.message || "Failed to evaluate transaction.");
     } finally {
@@ -151,23 +174,24 @@ export default function SimulatorPage() {
   };
 
   const pred = result?.prediction;
+  const actionAdvice = pred ? getRecommendedAction(pred.final_decision) : null;
 
   return (
     <div className="grid-2" style={{ alignItems: "start" }}>
       <div className="card">
         <div className="card-header">
-          <h3 className="card-title">Live Transaction Simulator</h3>
+          <h2 className="card-title">Live Transaction Simulator</h2>
           <span className="badge badge-blue">Simulation Only</span>
         </div>
 
-        <p style={{ fontSize: "0.82rem", color: "#94a3b8", marginTop: 0 }}>
-          Quick sample presets represent simulation scenarios for research testing, not claims that any
-          single attribute independently proves fraud.
+        <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: 0 }}>
+          Test how Sentinex evaluates digital payments. Preset buttons simulate realistic scenarios and do
+          not claim any single feature proves fraud on its own.
         </p>
 
-        <div className="preset-row">
+        <div className="preset-row" role="group" aria-label="Sample Transaction Presets">
           <button type="button" className="btn" onClick={() => applySample("normal")}>
-            <Sparkles size={14} /> Normal Transaction
+            <Sparkles size={14} aria-hidden="true" /> Normal Transaction
           </button>
           <button type="button" className="btn" onClick={() => applySample("high_value")}>
             Unusual High-Value
@@ -187,8 +211,9 @@ export default function SimulatorPage() {
 
         <div className="form-grid">
           <div className="form-field">
-            <label>Customer ID (select existing or type a new unseen ID)</label>
+            <label htmlFor="sim-cust">Customer ID (select existing or type unseen ID)</label>
             <input
+              id="sim-cust"
               list="customer-id-list"
               value={form.customer_id}
               onChange={(e) => setForm({ ...form, customer_id: e.target.value })}
@@ -204,8 +229,9 @@ export default function SimulatorPage() {
           </div>
 
           <div className="form-field">
-            <label>Receiver ID</label>
+            <label htmlFor="sim-recv">Receiver ID</label>
             <input
+              id="sim-recv"
               value={form.receiver_id}
               onChange={(e) => setForm({ ...form, receiver_id: e.target.value })}
               placeholder="e.g. RCV_001_1"
@@ -213,8 +239,9 @@ export default function SimulatorPage() {
           </div>
 
           <div className="form-field">
-            <label>Transaction Amount (INR)</label>
+            <label htmlFor="sim-amt">Transaction Amount (INR)</label>
             <input
+              id="sim-amt"
               type="number"
               min="1"
               step="0.01"
@@ -224,8 +251,9 @@ export default function SimulatorPage() {
           </div>
 
           <div className="form-field">
-            <label>Transaction Type</label>
+            <label htmlFor="sim-type">Transaction Type</label>
             <select
+              id="sim-type"
               value={form.transaction_type}
               onChange={(e) => setForm({ ...form, transaction_type: e.target.value })}
             >
@@ -237,8 +265,9 @@ export default function SimulatorPage() {
           </div>
 
           <div className="form-field">
-            <label>Timestamp</label>
+            <label htmlFor="sim-ts">Timestamp</label>
             <input
+              id="sim-ts"
               type="datetime-local"
               value={form.timestamp}
               onChange={(e) => setForm({ ...form, timestamp: e.target.value })}
@@ -246,8 +275,9 @@ export default function SimulatorPage() {
           </div>
 
           <div className="form-field">
-            <label>Device ID (optional)</label>
+            <label htmlFor="sim-dev">Device ID (optional)</label>
             <input
+              id="sim-dev"
               value={form.device_id}
               onChange={(e) => setForm({ ...form, device_id: e.target.value })}
               placeholder="e.g. IOS-IPHONE-14"
@@ -255,8 +285,9 @@ export default function SimulatorPage() {
           </div>
 
           <div className="form-field" style={{ gridColumn: "1 / -1" }}>
-            <label>Location (optional)</label>
+            <label htmlFor="sim-loc">Location (optional)</label>
             <input
+              id="sim-loc"
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
               placeholder="e.g. Mumbai"
@@ -271,7 +302,7 @@ export default function SimulatorPage() {
             disabled={submitting}
             onClick={() => handleEvaluate(true)}
           >
-            <Play size={15} />
+            <Play size={15} aria-hidden="true" />
             {submitting ? "Evaluating..." : "Submit & Record Transaction"}
           </button>
           <button
@@ -287,63 +318,126 @@ export default function SimulatorPage() {
 
       <div className="card">
         <div className="card-header">
-          <h3 className="card-title">Context-Aware Evaluation Output</h3>
+          <h2 className="card-title">Decision Result Summary</h2>
           {pred && <DecisionBadge decision={pred.final_decision} />}
         </div>
 
         {!pred ? (
           <div className="empty-state">
-            Submit or dry-run a transaction on the left to inspect calibrated fraud probability,
-            anomaly score, behavioural stability, prediction uncertainty, and rule-based decision
-            explanations.
+            Submit or dry-run a transaction on the left to inspect its plain-language decision, risk
+            score, behavioural stability, prediction uncertainty, and recommended next action.
           </div>
         ) : (
-          <div>
-            {modeNote && <div className="banner-info">{modeNote}</div>}
+          <div style={{ display: "grid", gap: 14 }}>
+            {/* Simulation vs Completed Human Verification clarity */}
+            <div className="banner-info" style={{ marginBottom: 0 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span>
+                  {isDryRun ? (
+                    <>
+                      <strong>Dry-Run Simulation Preview:</strong> Not saved to PostgreSQL.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Simulated Policy Decision Recorded</strong> (<code>{result.transaction_uid}</code>) — Human verification status:
+                    </>
+                  )}
+                </span>
+                {!isDryRun && <VerificationBadge status={result.verification_status} />}
+              </div>
+              {!isDryRun && (
+                <div style={{ fontSize: "0.76rem", marginTop: 4, opacity: 0.9 }}>
+                  A simulated system decision (e.g., VERIFICATION REQUIRED) is not a completed verification.
+                  Only an analyst review in Alerts &amp; Verification marks an outcome as verified legitimate or confirmed fraud.
+                </div>
+              )}
+            </div>
 
-            <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(2, 1fr)", marginBottom: 14 }}>
-              <div className="card" style={{ padding: 12, background: "#0f172a" }}>
-                <div className="kpi-label">Calibrated Fraud Prob</div>
-                <div className="kpi-value" style={{ fontSize: "1.35rem" }}>
+            {/* Recommended Next Action */}
+            {actionAdvice && (
+              <div className={actionAdvice.cls} style={{ borderLeft: `4px solid ${actionAdvice.border}` }}>
+                <div style={{ fontWeight: 600, fontSize: "0.88rem", display: "flex", alignItems: "center", gap: 6 }}>
+                  {pred.final_decision === "HIGH RISK" ? (
+                    <ShieldAlert size={15} aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 size={15} aria-hidden="true" />
+                  )}
+                  {actionAdvice.title}
+                </div>
+                <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: 4 }}>
+                  {actionAdvice.detail}
+                </div>
+              </div>
+            )}
+
+            {/* Plain-Language Metrics Grid */}
+            <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(2, 1fr)", marginBottom: 0 }}>
+              <div className="inset-card">
+                <div className="kpi-label">
+                  Fraud Probability
+                  <InfoTooltip text="Calibrated statistical estimate (0-100%) from historical training data. Not a certainty." />
+                </div>
+                <div className="kpi-value" style={{ fontSize: "1.32rem" }}>
                   {(pred.fraud_probability * 100).toFixed(1)}%
                 </div>
-                <div className="kpi-sub">Statistical estimate (not certainty)</div>
+                <div className="kpi-sub">Statistical likelihood estimate</div>
               </div>
 
-              <div className="card" style={{ padding: 12, background: "#0f172a" }}>
-                <div className="kpi-label">Prediction Confidence</div>
-                <div className="kpi-value" style={{ fontSize: "1.35rem", color: "#93c5fd" }}>
-                  {(pred.confidence_score * 100).toFixed(1)}%
+              <div className="inset-card">
+                <div className="kpi-label">
+                  Composite Risk Score
+                  <InfoTooltip text="Summary 0-100 triage index combining probability, anomaly, behavioural deviation, and stability." />
                 </div>
-                <div className="kpi-sub">
-                  Uncertainty: {pred.uncertainty_level} ({pred.uncertainty_score.toFixed(2)})
+                <div className="kpi-value" style={{ fontSize: "1.32rem", color: "var(--accent-blue-text)" }}>
+                  {pred.risk_score !== undefined ? `${pred.risk_score} / 100` : "-"}
                 </div>
+                <div className="kpi-sub">For triage &amp; dashboard prioritization</div>
               </div>
 
-              <div className="card" style={{ padding: 12, background: "#0f172a" }}>
-                <div className="kpi-label">Isolation Forest Anomaly</div>
-                <div className="kpi-value" style={{ fontSize: "1.35rem" }}>
+              <div className="inset-card">
+                <div className="kpi-label">
+                  Model Uncertainty
+                  <InfoTooltip text="Measures how reliable the model is (agreement across models, boundary margin, and history depth)." />
+                </div>
+                <div className="kpi-value" style={{ fontSize: "1.24rem" }}>
+                  {pred.uncertainty_level} ({pred.uncertainty_score.toFixed(2)})
+                </div>
+                <div className="kpi-sub">Confidence: {(pred.confidence_score * 100).toFixed(1)}%</div>
+              </div>
+
+              <div className="inset-card">
+                <div className="kpi-label">
+                  Anomaly Score
+                  <InfoTooltip text="Isolation Forest novelty index from 0 (common pattern) to 1 (unusual feature combination)." />
+                </div>
+                <div className="kpi-value" style={{ fontSize: "1.32rem" }}>
                   {pred.anomaly_score.toFixed(3)}
                 </div>
-                <div className="kpi-sub">Normalized [0 = normal, 1 = anomalous]</div>
+                <div className="kpi-sub">0 = normal baseline, 1 = rare pattern</div>
               </div>
 
-              <div className="card" style={{ padding: 12, background: "#0f172a" }}>
-                <div className="kpi-label">Behavioural Stability</div>
-                <div style={{ marginTop: 6 }}>
+              <div className="inset-card" style={{ gridColumn: "1 / -1" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  <div>
+                    <div className="kpi-label">
+                      Behavioural Stability
+                      <InfoTooltip text="Measures consistency across recent vs long-term history (0-100). Evaluated separately from fraud risk." />
+                    </div>
+                    <div className="kpi-sub">
+                      Based on {pred.history_count} prior verified transactions ({pred.has_sufficient_history ? "sufficient baseline" : "new/sparse customer"})
+                    </div>
+                  </div>
                   <StabilityDisplay
                     score={pred.behavioural_stability_score}
                     hasSufficientHistory={pred.has_sufficient_history}
                   />
                 </div>
-                <div className="kpi-sub" style={{ marginTop: 6 }}>
-                  Verified history: {pred.history_count} tx
-                </div>
               </div>
             </div>
 
-            <div style={{ marginBottom: 14 }}>
-              <strong style={{ fontSize: "0.85rem" }}>Decision Explanation</strong>
+            {/* Plain-Language Reasons */}
+            <div className="inset-card">
+              <strong style={{ fontSize: "0.86rem" }}>Reason for This Decision</strong>
               <ul className="reason-list">
                 {pred.decision_reasons.map((r, idx) => (
                   <li key={idx}>{r}</li>
@@ -351,54 +445,62 @@ export default function SimulatorPage() {
               </ul>
             </div>
 
-            <div style={{ marginBottom: 14 }}>
-              <strong style={{ fontSize: "0.85rem" }}>Uncertainty &amp; Model Agreement</strong>
-              <div style={{ fontSize: "0.8rem", color: "#94a3b8", marginTop: 4 }}>
-                Model agreement:{" "}
-                {pred.model_agreement !== null ? `${(pred.model_agreement * 100).toFixed(1)}%` : "N/A"}{" "}
-                | Breakdown:{" "}
-                {Object.entries(pred.model_breakdown || {})
-                  .map(([k, v]) => `${k}: ${(v * 100).toFixed(1)}%`)
-                  .join(" • ")}
-              </div>
-              <ul className="reason-list">
-                {pred.uncertainty_reasons.map((r, idx) => (
-                  <li key={idx}>{r}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <strong style={{ fontSize: "0.85rem" }}>Top Feature Contributions</strong>
-              <div className="table-wrap" style={{ marginTop: 8 }}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Feature</th>
-                      <th>Value</th>
-                      <th>Impact</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(pred.feature_explanations || []).slice(0, 6).map((f) => (
-                      <tr key={f.feature}>
-                        <td>{f.label}</td>
-                        <td>{f.value}</td>
-                        <td
-                          style={{
-                            color: f.contribution > 0 ? "#f87171" : "#34d399",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {f.contribution > 0 ? "+" : ""}
-                          {f.contribution}
-                        </td>
-                      </tr>
+            {/* Expandable Technical Details for Researchers */}
+            <CollapsibleSection
+              title="Technical Details for Researchers"
+              subtitle="Multi-model probabilities, uncertainty breakdown, and top feature contributions"
+              badge={`${pred.latency_ms?.toFixed ? pred.latency_ms.toFixed(2) : pred.latency_ms || "-"} ms`}
+            >
+              <div style={{ display: "grid", gap: 12 }}>
+                <div>
+                  <strong style={{ fontSize: "0.82rem" }}>Model Disagreement &amp; Uncertainty Reasons</strong>
+                  <div style={{ fontSize: "0.79rem", color: "var(--text-secondary)", marginTop: 4 }}>
+                    Model agreement:{" "}
+                    {pred.model_agreement !== null ? `${(pred.model_agreement * 100).toFixed(1)}%` : "N/A"} |{" "}
+                    {Object.entries(pred.model_breakdown || {})
+                      .map(([k, v]) => `${k}: ${(v * 100).toFixed(1)}%`)
+                      .join(" • ")}
+                  </div>
+                  <ul className="reason-list">
+                    {pred.uncertainty_reasons.map((r, idx) => (
+                      <li key={idx}>{r}</li>
                     ))}
-                  </tbody>
-                </table>
+                  </ul>
+                </div>
+
+                <div>
+                  <strong style={{ fontSize: "0.82rem" }}>Top Feature Contributions</strong>
+                  <div className="table-wrap" style={{ marginTop: 6 }}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Feature</th>
+                          <th>Value</th>
+                          <th>Impact</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(pred.feature_explanations || []).slice(0, 8).map((f) => (
+                          <tr key={f.feature}>
+                            <td>{f.label}</td>
+                            <td>{f.value}</td>
+                            <td
+                              style={{
+                                color: f.contribution > 0 ? "var(--high-red-text)" : "var(--low-green-text)",
+                                fontWeight: 600,
+                              }}
+                            >
+                              {f.contribution > 0 ? "+" : ""}
+                              {f.contribution}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
-            </div>
+            </CollapsibleSection>
           </div>
         )}
       </div>

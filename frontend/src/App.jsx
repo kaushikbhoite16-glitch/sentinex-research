@@ -10,8 +10,11 @@ import {
   Lock,
   LogOut,
   Menu,
+  Moon,
   ShieldCheck,
+  Sun,
   UserCheck,
+  X,
 } from "lucide-react";
 import { api, getStoredAuth } from "./services/api";
 import DashboardPage from "./pages/DashboardPage";
@@ -30,19 +33,35 @@ const NAV_ITEMS = [
   { id: "analysis", label: "Fraud Analysis", icon: BarChart3 },
   { id: "customer", label: "Customer Behaviour", icon: UserCheck },
   { id: "model", label: "Model Performance", icon: Cpu },
-  { id: "phase5", label: "Phase 5 Validation", icon: FlaskConical },
+  { id: "phase5", label: "Research Validation", icon: FlaskConical },
   { id: "alerts", label: "Alerts & Verification", icon: BellRing },
 ];
 
 export default function App() {
   const [activePage, setActivePage] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("sentinex_theme") || "dark";
+    } catch {
+      return "dark";
+    }
+  });
   const [health, setHealth] = useState(null);
   const [authUser, setAuthUser] = useState(() => getStoredAuth()?.user || null);
   const [showLogin, setShowLogin] = useState(false);
   const [loginForm, setLoginForm] = useState({ username: "", password: "" });
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("sentinex_theme", theme);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [theme]);
 
   useEffect(() => {
     api.getHealth().then(setHealth).catch(() => {});
@@ -55,6 +74,17 @@ export default function App() {
           setAuthUser(null);
         });
     }
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setShowLogin(false);
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const handleLoginSubmit = async (e) => {
@@ -83,7 +113,7 @@ export default function App() {
   const renderPage = () => {
     switch (activePage) {
       case "dashboard":
-        return <DashboardPage onNavigate={setActivePage} />;
+        return <DashboardPage onNavigate={setActivePage} health={health} />;
       case "simulator":
         return <SimulatorPage />;
       case "history":
@@ -99,36 +129,61 @@ export default function App() {
       case "alerts":
         return <AlertsPage authUser={authUser} onRequestLogin={() => setShowLogin(true)} />;
       default:
-        return <DashboardPage onNavigate={setActivePage} />;
+        return <DashboardPage onNavigate={setActivePage} health={health} />;
     }
   };
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
-        <div className="brand-box">
-          <div className="brand-icon">
-            <ShieldCheck size={20} />
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
+      <div
+        className={`mobile-overlay ${sidebarOpen ? "open" : ""}`}
+        onClick={() => setSidebarOpen(false)}
+        aria-hidden="true"
+      />
+
+      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Primary Navigation">
+        <div className="brand-box" style={{ justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div className="brand-icon" aria-hidden="true">
+              <ShieldCheck size={20} />
+            </div>
+            <div>
+              <div className="brand-title">Sentinex Research</div>
+              <div className="brand-subtitle">Context-Aware Fraud Control</div>
+            </div>
           </div>
-          <div>
-            <div className="brand-title">Sentinex Research</div>
-            <div className="brand-subtitle">Context-Aware Fraud Control</div>
-          </div>
+          {sidebarOpen && (
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close navigation menu"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
 
-        <nav className="nav-list">
+        <nav className="nav-list" aria-label="Sections">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const isActive = activePage === item.id;
             return (
               <button
                 key={item.id}
-                className={`nav-btn ${activePage === item.id ? "active" : ""}`}
+                type="button"
+                className={`nav-btn ${isActive ? "active" : ""}`}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => {
                   setActivePage(item.id);
                   setSidebarOpen(false);
                 }}
               >
-                <Icon size={17} />
+                <Icon size={17} aria-hidden="true" />
                 {item.label}
               </button>
             );
@@ -137,33 +192,37 @@ export default function App() {
 
         <div className="sidebar-footer" style={{ display: "grid", gap: 8 }}>
           <div>
-            <div style={{ fontWeight: 600, color: "#cbd5e1", marginBottom: 4 }}>
+            <div style={{ fontWeight: 600, color: "var(--text-primary)", marginBottom: 4 }}>
               Backend: {health?.status === "ok" ? "Connected" : "Checking..."}
             </div>
-            <div>DB: {health?.database?.dialect || "-"}</div>
+            <div>DB: {health?.database?.dialect || "postgresql"}</div>
             <div>Model: {health?.active_model_version || "-"}</div>
             <div>Classifier: {health?.primary_classifier || "-"}</div>
           </div>
 
-          <div style={{ borderTop: "1px solid rgba(148, 163, 184, 0.16)", paddingTop: 8 }}>
+          <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: 8 }}>
             {authUser ? (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                <div>
-                  <div style={{ color: "#34d399", fontWeight: 600 }}>
-                    {authUser.username} ({authUser.role})
-                  </div>
+                <div style={{ color: "var(--low-green-text)", fontWeight: 600 }}>
+                  {authUser.username} ({authUser.role})
                 </div>
-                <button className="btn" style={{ padding: "4px 8px", fontSize: "0.72rem" }} onClick={handleLogout}>
-                  <LogOut size={12} /> Sign out
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ padding: "4px 8px", fontSize: "0.72rem" }}
+                  onClick={handleLogout}
+                >
+                  <LogOut size={12} aria-hidden="true" /> Sign out
                 </button>
               </div>
             ) : (
               <button
+                type="button"
                 className="btn btn-primary"
                 style={{ width: "100%", padding: "6px 10px", fontSize: "0.78rem" }}
                 onClick={() => setShowLogin(true)}
               >
-                <Lock size={13} /> Analyst / Admin Sign In
+                <Lock size={13} aria-hidden="true" /> Analyst / Admin Sign In
               </button>
             )}
           </div>
@@ -174,11 +233,13 @@ export default function App() {
         <header className="topbar">
           <div className="topbar-left">
             <button
+              type="button"
               className="mobile-menu-btn"
               onClick={() => setSidebarOpen((prev) => !prev)}
-              aria-label="Toggle navigation"
+              aria-label="Open navigation menu"
+              aria-expanded={sidebarOpen}
             >
-              <Menu size={18} />
+              <Menu size={18} aria-hidden="true" />
             </button>
             <div>
               <h1 className="page-title">{currentNav.label}</h1>
@@ -187,14 +248,38 @@ export default function App() {
               </p>
             </div>
           </div>
-          <div className="sim-pill">Simulated Research Environment Only</div>
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? (
+                <>
+                  <Sun size={15} aria-hidden="true" /> Light Mode
+                </>
+              ) : (
+                <>
+                  <Moon size={15} aria-hidden="true" /> Dark Mode
+                </>
+              )}
+            </button>
+            <div className="sim-pill">Simulated Research Environment Only</div>
+          </div>
         </header>
 
-        <main className="content-wrap">{renderPage()}</main>
+        <main id="main-content" className="content-wrap" tabIndex={-1}>
+          {renderPage()}
+        </main>
       </div>
 
       {showLogin && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="login-dialog-title"
           style={{
             position: "fixed",
             inset: 0,
@@ -208,28 +293,33 @@ export default function App() {
         >
           <div className="card" style={{ width: "100%", maxWidth: 400 }}>
             <div className="card-header">
-              <h3 className="card-title">Operator Authentication</h3>
-              <button className="btn" onClick={() => setShowLogin(false)}>
+              <h2 id="login-dialog-title" className="card-title">
+                Operator Authentication
+              </h2>
+              <button type="button" className="btn" onClick={() => setShowLogin(false)}>
                 Close
               </button>
             </div>
-            <p style={{ fontSize: "0.8rem", color: "#94a3b8", marginTop: 0 }}>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: 0 }}>
               Analyst role authorizes alert verification and audit log inspection. Admin role
               authorizes model retraining and version rollback.
             </p>
             {loginError && <div className="banner-error">{loginError}</div>}
             <form onSubmit={handleLoginSubmit} style={{ display: "grid", gap: 12 }}>
               <div className="form-field">
-                <label>Username</label>
+                <label htmlFor="auth-username">Username</label>
                 <input
+                  id="auth-username"
+                  autoFocus
                   value={loginForm.username}
                   onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
                   required
                 />
               </div>
               <div className="form-field">
-                <label>Password</label>
+                <label htmlFor="auth-password">Password</label>
                 <input
+                  id="auth-password"
                   type="password"
                   value={loginForm.password}
                   onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}

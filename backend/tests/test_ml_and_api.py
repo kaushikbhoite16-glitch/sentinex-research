@@ -461,6 +461,15 @@ def test_api_end_to_end_and_feedback_rules(tmp_path, monkeypatch):
                 assert "data_leakage_audit" in p5_body
                 assert "synthetic_longitudinal_benchmark" in p5_body
                 assert len(p5_body["synthetic_longitudinal_benchmark"]["ablation_study"]) == 5
+
+            # Phase 6 statistical validation report endpoint when present
+            if (settings.datasets_dir / "phase6_validation_report.json").exists():
+                p6_res = client.get("/api/research/phase6")
+                assert p6_res.status_code == 200
+                p6_body = p6_res.json()
+                assert "bootstrap_confidence_intervals" in p6_body
+                assert "statistical_comparisons" in p6_body
+                assert "feature_availability_audit" in p6_body
     finally:
         app.dependency_overrides.clear()
         test_engine.dispose()
@@ -496,3 +505,37 @@ def test_phase5_scientific_validation_helpers():
         sb = _evaluate_synthetic_longitudinal_benchmark(synth_path, seed=42)
         assert len(sb["ablation_study"]) == 5
         assert sb["three_way_and_uncertainty"]["uncertainty_error_audit"]["total_binary_errors"] >= 0
+
+
+def test_phase6_statistical_validation_helpers():
+    from app.research.phase6_validation import (
+        _bootstrap_metric_ci,
+        _feature_availability_audit,
+        _mcnemar_and_paired_bootstrap,
+        _validation_threshold_tradeoff_sweep,
+    )
+    import numpy as np
+
+    y = np.array([0, 0, 0, 0, 1, 1, 0, 1, 0, 1] * 3)
+    pa = np.array([0.1, 0.2, 0.6, 0.1, 0.4, 0.8, 0.1, 0.7, 0.2, 0.9] * 3)
+    pb = np.array([0.05, 0.1, 0.15, 0.05, 0.7, 0.95, 0.08, 0.9, 0.1, 0.95] * 3)
+
+    ci = _bootstrap_metric_ci(y, pb, n_boot=50, seed=42)
+    assert 0.0 <= ci["pr_auc"]["ci_95_low"] <= ci["pr_auc"]["mean"] <= ci["pr_auc"]["ci_95_high"] <= 1.0
+
+    cmp_res = _mcnemar_and_paired_bootstrap("A", "B", y, pa, pb, n_boot=50, seed=42)
+    assert 0.0 <= cmp_res["mcnemar_exact_p_value"] <= 1.0
+
+    sweep = _validation_threshold_tradeoff_sweep(
+        y_val=y,
+        primary_probs_val=pb,
+        per_model_probs_val={"rf": pb, "lr": pa},
+        anom_val=np.zeros_like(pb),
+        history_counts_val=np.full(len(y), 10),
+    )
+    assert len(sweep) == 6
+    assert all("verification_workload_pct" in row for row in sweep)
+
+    avail = _feature_availability_audit()
+    blocked = [r for r in avail if r["leakage_risk"] == "BLOCKED_AT_LOAD"]
+    assert any(r["feature"] == "newbalanceOrig" for r in blocked)

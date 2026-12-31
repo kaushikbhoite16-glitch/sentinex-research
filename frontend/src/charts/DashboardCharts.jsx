@@ -30,17 +30,17 @@ const commonOptions = {
   maintainAspectRatio: false,
   plugins: {
     legend: {
-      labels: { color: "#cbd5e1", font: { size: 11 } },
+      labels: { color: "#94a3b8", font: { size: 11 } },
     },
   },
   scales: {
     x: {
       ticks: { color: "#94a3b8", font: { size: 11 } },
-      grid: { color: "rgba(148, 163, 184, 0.08)" },
+      grid: { color: "rgba(148, 163, 184, 0.14)" },
     },
     y: {
       ticks: { color: "#94a3b8", font: { size: 11 } },
-      grid: { color: "rgba(148, 163, 184, 0.08)" },
+      grid: { color: "rgba(148, 163, 184, 0.14)" },
     },
   },
 };
@@ -335,6 +335,110 @@ export function AblationBarChart({ rows }) {
   return (
     <div className="chart-box">
       <Bar data={data} options={commonOptions} />
+    </div>
+  );
+}
+
+export function ThresholdTradeoffChart({ rows }) {
+  const sorted = [...(rows || [])].sort((a, b) => a.verification_workload_pct - b.verification_workload_pct);
+  const data = {
+    labels: sorted.map((r) => `${r.verification_workload_pct}%`),
+    datasets: [
+      {
+        label: "Combined Catch Rate",
+        data: sorted.map((r) => r.combined_catch_rate),
+        borderColor: "#10b981",
+        backgroundColor: "#10b981",
+        tension: 0.2,
+      },
+      {
+        label: "Auto Fraud Recall",
+        data: sorted.map((r) => r.auto_fraud_recall),
+        borderColor: "#3b82f6",
+        backgroundColor: "#3b82f6",
+        tension: 0.2,
+      },
+      {
+        label: "Auto Precision",
+        data: sorted.map((r) => r.auto_precision),
+        borderColor: "#f59e0b",
+        backgroundColor: "#f59e0b",
+        tension: 0.2,
+      },
+    ],
+  };
+  return (
+    <div className="chart-box">
+      <Line
+        data={data}
+        options={{
+          ...commonOptions,
+          scales: {
+            x: {
+              ...commonOptions.scales.x,
+              title: { display: true, text: "Verification Workload (%)", color: "#94a3b8", font: { size: 11 } },
+            },
+            y: {
+              ...commonOptions.scales.y,
+              min: 0,
+              max: 1.05,
+            },
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+export function PrevalenceShiftChart({ rows }) {
+  const data = {
+    labels: (rows || []).map((r) => `${r.prevalence_pct}%`),
+    datasets: [
+      {
+        label: "ROC-AUC",
+        data: (rows || []).map((r) => r.roc_auc),
+        borderColor: "#60a5fa",
+        tension: 0.2,
+      },
+      {
+        label: "PR-AUC",
+        data: (rows || []).map((r) => r.pr_auc),
+        borderColor: "#f59e0b",
+        tension: 0.2,
+      },
+      {
+        label: "3-Way Auto Precision",
+        data: (rows || []).map((r) => r.three_way_auto_precision),
+        borderColor: "#10b981",
+        tension: 0.2,
+      },
+      {
+        label: "3-Way Catch Rate",
+        data: (rows || []).map((r) => r.three_way_catch_rate),
+        borderColor: "#a855f7",
+        tension: 0.2,
+      },
+    ],
+  };
+  return (
+    <div className="chart-box">
+      <Line
+        data={data}
+        options={{
+          ...commonOptions,
+          scales: {
+            x: {
+              ...commonOptions.scales.x,
+              title: { display: true, text: "Simulated Fraud Prevalence (%)", color: "#94a3b8", font: { size: 11 } },
+            },
+            y: {
+              ...commonOptions.scales.y,
+              min: 0,
+              max: 1.05,
+            },
+          },
+        }}
+      />
     </div>
   );
 }

@@ -184,7 +184,7 @@ export default function HistoryPage() {
               <strong style={{ fontSize: "0.85rem" }}>
                 Model Breakdown &amp; Feature Attribution
               </strong>
-              <div style={{ fontSize: "0.8rem", color: "#94a3b8", margin: "6px 0 10px" }}>
+              <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", margin: "6px 0 10px" }}>
                 Anomaly: {selected.prediction.anomaly_score} | Deviation:{" "}
                 {selected.prediction.behavioural_deviation_score} | Latency:{" "}
                 {selected.prediction.latency_ms} ms
@@ -203,7 +203,7 @@ export default function HistoryPage() {
                       <tr key={f.feature}>
                         <td>{f.label}</td>
                         <td>{f.value}</td>
-                        <td style={{ color: f.contribution > 0 ? "#f87171" : "#34d399" }}>
+                        <td style={{ color: f.contribution > 0 ? "var(--high-red-text)" : "var(--low-green-text)" }}>
                           {f.contribution > 0 ? "+" : ""}
                           {f.contribution}
                         </td>

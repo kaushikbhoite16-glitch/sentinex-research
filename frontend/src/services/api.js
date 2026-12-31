@@ -114,6 +114,7 @@ export const api = {
   getExperiments: () => request("/experiments"),
   getPaySimReport: () => request("/model/paysim"),
   getPhase5Report: () => request("/research/phase5"),
+  getPhase6Report: () => request("/research/phase6"),
   retrainModel: (includeVerifiedFeedback = true) =>
     request("/model/retrain", {
       method: "POST",

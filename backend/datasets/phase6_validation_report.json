@@ -1,0 +1,1179 @@
+{
+  "generated_at": "2026-12-31T19:48:59.418999+00:00",
+  "duration_sec": 816.05,
+  "synthetic_multi_seed_reproducibility": {
+    "seeds": [
+      7,
+      21,
+      42,
+      84,
+      128
+    ],
+    "per_seed": [
+      {
+        "seed": 7,
+        "model_a_pr_auc": 0.8823,
+        "model_a_f1": 0.8485,
+        "model_a_shift_fpr": 0.122,
+        "model_b_pr_auc": 0.9964,
+        "model_b_f1": 0.9437,
+        "model_b_shift_fpr": 0.0,
+        "model_c_pr_auc": 0.9346,
+        "model_c_f1": 0.8263,
+        "model_c_shift_fpr": 0.1402,
+        "model_e_auto_precision": 1.0,
+        "model_e_catch_rate": 1.0,
+        "model_e_verify_pct": 6.76,
+        "model_e_auto_fpr": 0.0
+      },
+      {
+        "seed": 21,
+        "model_a_pr_auc": 0.8055,
+        "model_a_f1": 0.8415,
+        "model_a_shift_fpr": 0.122,
+        "model_b_pr_auc": 0.9957,
+        "model_b_f1": 0.9437,
+        "model_b_shift_fpr": 0.0,
+        "model_c_pr_auc": 0.9276,
+        "model_c_f1": 0.8214,
+        "model_c_shift_fpr": 0.1463,
+        "model_e_auto_precision": 1.0,
+        "model_e_catch_rate": 1.0,
+        "model_e_verify_pct": 7.49,
+        "model_e_auto_fpr": 0.0
+      },
+      {
+        "seed": 42,
+        "model_a_pr_auc": 0.7888,
+        "model_a_f1": 0.8415,
+        "model_a_shift_fpr": 0.122,
+        "model_b_pr_auc": 0.9952,
+        "model_b_f1": 0.9437,
+        "model_b_shift_fpr": 0.0,
+        "model_c_pr_auc": 0.9207,
+        "model_c_f1": 0.8284,
+        "model_c_shift_fpr": 0.1463,
+        "model_e_auto_precision": 1.0,
+        "model_e_catch_rate": 1.0,
+        "model_e_verify_pct": 6.76,
+        "model_e_auto_fpr": 0.0
+      },
+      {
+        "seed": 84,
+        "model_a_pr_auc": 0.8981,
+        "model_a_f1": 0.8333,
+        "model_a_shift_fpr": 0.1402,
+        "model_b_pr_auc": 0.9957,
+        "model_b_f1": 0.9437,
+        "model_b_shift_fpr": 0.0,
+        "model_c_pr_auc": 0.9388,
+        "model_c_f1": 0.8121,
+        "model_c_shift_fpr": 0.1402,
+        "model_e_auto_precision": 1.0,
+        "model_e_catch_rate": 1.0,
+        "model_e_verify_pct": 7.4,
+        "model_e_auto_fpr": 0.0
+      },
+      {
+        "seed": 128,
+        "model_a_pr_auc": 0.8708,
+        "model_a_f1": 0.8485,
+        "model_a_shift_fpr": 0.122,
+        "model_b_pr_auc": 0.9943,
+        "model_b_f1": 0.9437,
+        "model_b_shift_fpr": 0.0,
+        "model_c_pr_auc": 0.9312,
+        "model_c_f1": 0.8415,
+        "model_c_shift_fpr": 0.122,
+        "model_e_auto_precision": 1.0,
+        "model_e_catch_rate": 1.0,
+        "model_e_verify_pct": 7.76,
+        "model_e_auto_fpr": 0.0
+      }
+    ],
+    "aggregated": {
+      "model_a_pr_auc": {
+        "mean": 0.8491,
+        "std": 0.0488,
+        "min": 0.7888,
+        "max": 0.8981
+      },
+      "model_a_f1": {
+        "mean": 0.8427,
+        "std": 0.0063,
+        "min": 0.8333,
+        "max": 0.8485
+      },
+      "model_a_shift_fpr": {
+        "mean": 0.1256,
+        "std": 0.0081,
+        "min": 0.122,
+        "max": 0.1402
+      },
+      "model_b_pr_auc": {
+        "mean": 0.9955,
+        "std": 0.0008,
+        "min": 0.9943,
+        "max": 0.9964
+      },
+      "model_b_f1": {
+        "mean": 0.9437,
+        "std": 0.0,
+        "min": 0.9437,
+        "max": 0.9437
+      },
+      "model_b_shift_fpr": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "model_c_pr_auc": {
+        "mean": 0.9306,
+        "std": 0.0069,
+        "min": 0.9207,
+        "max": 0.9388
+      },
+      "model_c_f1": {
+        "mean": 0.8259,
+        "std": 0.0107,
+        "min": 0.8121,
+        "max": 0.8415
+      },
+      "model_c_shift_fpr": {
+        "mean": 0.139,
+        "std": 0.01,
+        "min": 0.122,
+        "max": 0.1463
+      },
+      "model_e_auto_precision": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "model_e_catch_rate": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "model_e_verify_pct": {
+        "mean": 7.234,
+        "std": 0.4525,
+        "min": 6.76,
+        "max": 7.76
+      },
+      "model_e_auto_fpr": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "paysim_multi_seed_reproducibility": {
+    "seeds": [
+      7,
+      21,
+      42
+    ],
+    "per_seed": [
+      {
+        "seed": 7,
+        "ctx_xgb_pr_auc": 0.9993,
+        "ctx_xgb_f1": 0.9945,
+        "hard_xgb_pr_auc": 0.6881,
+        "hard_xgb_f1": 0.5196,
+        "base_xgb_pr_auc": 0.4925,
+        "base_xgb_f1": 0.3122
+      },
+      {
+        "seed": 21,
+        "ctx_xgb_pr_auc": 0.9993,
+        "ctx_xgb_f1": 0.9948,
+        "hard_xgb_pr_auc": 0.6877,
+        "hard_xgb_f1": 0.5233,
+        "base_xgb_pr_auc": 0.4853,
+        "base_xgb_f1": 0.2872
+      },
+      {
+        "seed": 42,
+        "ctx_xgb_pr_auc": 0.9991,
+        "ctx_xgb_f1": 0.9945,
+        "hard_xgb_pr_auc": 0.6882,
+        "hard_xgb_f1": 0.5229,
+        "base_xgb_pr_auc": 0.485,
+        "base_xgb_f1": 0.3129
+      }
+    ],
+    "aggregated": {
+      "ctx_xgb_pr_auc": {
+        "mean": 0.9992,
+        "std": 0.0001
+      },
+      "ctx_xgb_f1": {
+        "mean": 0.9946,
+        "std": 0.0002
+      },
+      "hard_xgb_pr_auc": {
+        "mean": 0.688,
+        "std": 0.0003
+      },
+      "hard_xgb_f1": {
+        "mean": 0.5219,
+        "std": 0.002
+      },
+      "base_xgb_pr_auc": {
+        "mean": 0.4876,
+        "std": 0.0042
+      },
+      "base_xgb_f1": {
+        "mean": 0.3041,
+        "std": 0.0146
+      }
+    }
+  },
+  "bootstrap_confidence_intervals": {
+    "paysim_test": {
+      "xgboost_context": {
+        "n_samples": 118138,
+        "n_bootstrap": 500,
+        "pr_auc": {
+          "mean": 0.9991,
+          "ci_95_low": 0.9984,
+          "ci_95_high": 0.9997
+        },
+        "roc_auc": {
+          "mean": 1.0,
+          "ci_95_low": 1.0,
+          "ci_95_high": 1.0
+        },
+        "f1_score": {
+          "mean": 0.9944,
+          "ci_95_low": 0.9918,
+          "ci_95_high": 0.9966
+        },
+        "precision": {
+          "mean": 0.9896,
+          "ci_95_low": 0.984,
+          "ci_95_high": 0.9939
+        },
+        "recall": {
+          "mean": 0.9994,
+          "ci_95_low": 0.9982,
+          "ci_95_high": 1.0
+        },
+        "fpr": {
+          "mean": 0.0001,
+          "ci_95_low": 0.0001,
+          "ci_95_high": 0.0002
+        }
+      },
+      "random_forest_context": {
+        "n_samples": 118138,
+        "n_bootstrap": 500,
+        "pr_auc": {
+          "mean": 0.9951,
+          "ci_95_low": 0.9939,
+          "ci_95_high": 0.9964
+        },
+        "roc_auc": {
+          "mean": 0.9999,
+          "ci_95_low": 0.9999,
+          "ci_95_high": 1.0
+        },
+        "f1_score": {
+          "mean": 0.9377,
+          "ci_95_low": 0.929,
+          "ci_95_high": 0.9452
+        },
+        "precision": {
+          "mean": 0.9708,
+          "ci_95_low": 0.963,
+          "ci_95_high": 0.9788
+        },
+        "recall": {
+          "mean": 0.9069,
+          "ci_95_low": 0.8923,
+          "ci_95_high": 0.9204
+        },
+        "fpr": {
+          "mean": 0.0004,
+          "ci_95_low": 0.0003,
+          "ci_95_high": 0.0005
+        }
+      },
+      "logistic_regression_context": {
+        "n_samples": 118138,
+        "n_bootstrap": 500,
+        "pr_auc": {
+          "mean": 0.769,
+          "ci_95_low": 0.7505,
+          "ci_95_high": 0.7865
+        },
+        "roc_auc": {
+          "mean": 0.9915,
+          "ci_95_low": 0.9906,
+          "ci_95_high": 0.9924
+        },
+        "f1_score": {
+          "mean": 0.6533,
+          "ci_95_low": 0.6308,
+          "ci_95_high": 0.6728
+        },
+        "precision": {
+          "mean": 0.8958,
+          "ci_95_low": 0.8768,
+          "ci_95_high": 0.9131
+        },
+        "recall": {
+          "mean": 0.5143,
+          "ci_95_low": 0.4896,
+          "ci_95_high": 0.5364
+        },
+        "fpr": {
+          "mean": 0.0008,
+          "ci_95_low": 0.0007,
+          "ci_95_high": 0.001
+        }
+      },
+      "xgboost_hardened_no_drain": {
+        "n_samples": 118138,
+        "n_bootstrap": 500,
+        "pr_auc": {
+          "mean": 0.6876,
+          "ci_95_low": 0.6665,
+          "ci_95_high": 0.7075
+        },
+        "roc_auc": {
+          "mean": 0.974,
+          "ci_95_low": 0.971,
+          "ci_95_high": 0.9767
+        },
+        "f1_score": {
+          "mean": 0.5221,
+          "ci_95_low": 0.4967,
+          "ci_95_high": 0.5486
+        },
+        "precision": {
+          "mean": 0.9602,
+          "ci_95_low": 0.9426,
+          "ci_95_high": 0.9748
+        },
+        "recall": {
+          "mean": 0.3586,
+          "ci_95_low": 0.3357,
+          "ci_95_high": 0.3838
+        },
+        "fpr": {
+          "mean": 0.0002,
+          "ci_95_low": 0.0001,
+          "ci_95_high": 0.0003
+        }
+      },
+      "xgboost_baseline_tx_only": {
+        "n_samples": 118138,
+        "n_bootstrap": 500,
+        "pr_auc": {
+          "mean": 0.4844,
+          "ci_95_low": 0.4608,
+          "ci_95_high": 0.5079
+        },
+        "roc_auc": {
+          "mean": 0.9472,
+          "ci_95_low": 0.9432,
+          "ci_95_high": 0.9511
+        },
+        "f1_score": {
+          "mean": 0.3127,
+          "ci_95_low": 0.2862,
+          "ci_95_high": 0.3388
+        },
+        "precision": {
+          "mean": 0.9355,
+          "ci_95_low": 0.9077,
+          "ci_95_high": 0.9603
+        },
+        "recall": {
+          "mean": 0.1878,
+          "ci_95_low": 0.1692,
+          "ci_95_high": 0.2069
+        },
+        "fpr": {
+          "mean": 0.0002,
+          "ci_95_low": 0.0001,
+          "ci_95_high": 0.0003
+        }
+      }
+    },
+    "synthetic_test": {
+      "logistic_regression": {
+        "n_samples": 1095,
+        "n_bootstrap": 1000,
+        "pr_auc": {
+          "mean": 0.996,
+          "ci_95_low": 0.9896,
+          "ci_95_high": 0.9997
+        },
+        "roc_auc": {
+          "mean": 0.9997,
+          "ci_95_low": 0.9992,
+          "ci_95_high": 1.0
+        },
+        "f1_score": {
+          "mean": 0.9587,
+          "ci_95_low": 0.9231,
+          "ci_95_high": 0.9865
+        },
+        "precision": {
+          "mean": 0.9864,
+          "ci_95_low": 0.9571,
+          "ci_95_high": 1.0
+        },
+        "recall": {
+          "mean": 0.933,
+          "ci_95_low": 0.8797,
+          "ci_95_high": 0.9867
+        },
+        "fpr": {
+          "mean": 0.001,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0029
+        }
+      },
+      "random_forest_context": {
+        "n_samples": 1095,
+        "n_bootstrap": 1000,
+        "pr_auc": {
+          "mean": 0.9953,
+          "ci_95_low": 0.9886,
+          "ci_95_high": 0.9993
+        },
+        "roc_auc": {
+          "mean": 0.9996,
+          "ci_95_low": 0.9991,
+          "ci_95_high": 0.9999
+        },
+        "f1_score": {
+          "mean": 0.9431,
+          "ci_95_low": 0.8971,
+          "ci_95_high": 0.9796
+        },
+        "precision": {
+          "mean": 1.0,
+          "ci_95_low": 1.0,
+          "ci_95_high": 1.0
+        },
+        "recall": {
+          "mean": 0.8929,
+          "ci_95_low": 0.8133,
+          "ci_95_high": 0.96
+        },
+        "fpr": {
+          "mean": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0
+        }
+      },
+      "xgboost_context": {
+        "n_samples": 1095,
+        "n_bootstrap": 1000,
+        "pr_auc": {
+          "mean": 0.995,
+          "ci_95_low": 0.9874,
+          "ci_95_high": 0.9996
+        },
+        "roc_auc": {
+          "mean": 0.9996,
+          "ci_95_low": 0.999,
+          "ci_95_high": 1.0
+        },
+        "f1_score": {
+          "mean": 0.9533,
+          "ci_95_low": 0.9139,
+          "ci_95_high": 0.9865
+        },
+        "precision": {
+          "mean": 0.9606,
+          "ci_95_low": 0.9091,
+          "ci_95_high": 1.0
+        },
+        "recall": {
+          "mean": 0.9467,
+          "ci_95_low": 0.88,
+          "ci_95_high": 0.9867
+        },
+        "fpr": {
+          "mean": 0.0029,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0069
+        }
+      },
+      "baseline_rf_model_a": {
+        "n_samples": 1095,
+        "n_bootstrap": 1000,
+        "pr_auc": {
+          "mean": 0.7926,
+          "ci_95_low": 0.6838,
+          "ci_95_high": 0.8999
+        },
+        "roc_auc": {
+          "mean": 0.9899,
+          "ci_95_low": 0.9839,
+          "ci_95_high": 0.9948
+        },
+        "f1_score": {
+          "mean": 0.841,
+          "ci_95_low": 0.7848,
+          "ci_95_high": 0.8931
+        },
+        "precision": {
+          "mean": 0.7762,
+          "ci_95_low": 0.699,
+          "ci_95_high": 0.8533
+        },
+        "recall": {
+          "mean": 0.9193,
+          "ci_95_low": 0.8533,
+          "ci_95_high": 0.9733
+        },
+        "fpr": {
+          "mean": 0.0197,
+          "ci_95_low": 0.0118,
+          "ci_95_high": 0.0285
+        }
+      }
+    }
+  },
+  "statistical_comparisons": {
+    "paysim_test": [
+      {
+        "comparison": "Context XGBoost vs Context Random Forest",
+        "n_evaluated": 118138,
+        "b_correct_a_wrong_n10": 197,
+        "a_correct_b_wrong_n01": 18,
+        "mcnemar_exact_p_value": 0.0,
+        "significant_at_0_05": true,
+        "delta_pr_auc_mean": 0.004,
+        "delta_pr_auc_ci_95": [
+          0.0026,
+          0.0053
+        ],
+        "delta_f1_mean": 0.0567,
+        "delta_f1_ci_95": [
+          0.0489,
+          0.0658
+        ]
+      },
+      {
+        "comparison": "Context XGBoost (With Balance Drain) vs Hardened XGBoost (No Drain)",
+        "n_evaluated": 118138,
+        "b_correct_a_wrong_n10": 1070,
+        "a_correct_b_wrong_n01": 17,
+        "mcnemar_exact_p_value": 0.0,
+        "significant_at_0_05": true,
+        "delta_pr_auc_mean": 0.3115,
+        "delta_pr_auc_ci_95": [
+          0.2917,
+          0.333
+        ],
+        "delta_f1_mean": 0.4723,
+        "delta_f1_ci_95": [
+          0.4451,
+          0.4981
+        ]
+      },
+      {
+        "comparison": "Hardened XGBoost (+Step-Lagged History) vs Baseline XGBoost (Tx Only)",
+        "n_evaluated": 118138,
+        "b_correct_a_wrong_n10": 296,
+        "a_correct_b_wrong_n01": 19,
+        "mcnemar_exact_p_value": 0.0,
+        "significant_at_0_05": true,
+        "delta_pr_auc_mean": 0.2032,
+        "delta_pr_auc_ci_95": [
+          0.1895,
+          0.2179
+        ],
+        "delta_f1_mean": 0.2094,
+        "delta_f1_ci_95": [
+          0.1886,
+          0.2313
+        ]
+      }
+    ],
+    "synthetic_test": [
+      {
+        "comparison": "Model B (Context+Stability) vs Model A (Baseline)",
+        "n_evaluated": 1095,
+        "b_correct_a_wrong_n10": 23,
+        "a_correct_b_wrong_n01": 5,
+        "mcnemar_exact_p_value": 0.000912,
+        "significant_at_0_05": true,
+        "delta_pr_auc_mean": 0.2027,
+        "delta_pr_auc_ci_95": [
+          0.0947,
+          0.3082
+        ],
+        "delta_f1_mean": 0.1021,
+        "delta_f1_ci_95": [
+          0.043,
+          0.1589
+        ]
+      },
+      {
+        "comparison": "Model C (+Anomaly) vs Model A (Baseline)",
+        "n_evaluated": 1095,
+        "b_correct_a_wrong_n10": 1,
+        "a_correct_b_wrong_n01": 4,
+        "mcnemar_exact_p_value": 0.375,
+        "significant_at_0_05": false,
+        "delta_pr_auc_mean": 0.1292,
+        "delta_pr_auc_ci_95": [
+          0.0511,
+          0.2054
+        ],
+        "delta_f1_mean": -0.013,
+        "delta_f1_ci_95": [
+          -0.0372,
+          0.0101
+        ]
+      },
+      {
+        "comparison": "Model B on Legit Shift vs Model A on Legit Shift",
+        "n_evaluated": 164,
+        "b_correct_a_wrong_n10": 20,
+        "a_correct_b_wrong_n01": 0,
+        "mcnemar_exact_p_value": 2e-06,
+        "significant_at_0_05": true,
+        "delta_pr_auc_mean": null,
+        "delta_pr_auc_ci_95": null,
+        "delta_f1_mean": null,
+        "delta_f1_ci_95": null
+      },
+      {
+        "comparison": "Model C on Legit Shift vs Model A on Legit Shift",
+        "n_evaluated": 164,
+        "b_correct_a_wrong_n10": 0,
+        "a_correct_b_wrong_n01": 4,
+        "mcnemar_exact_p_value": 0.125,
+        "significant_at_0_05": false,
+        "delta_pr_auc_mean": null,
+        "delta_pr_auc_ci_95": null,
+        "delta_f1_mean": null,
+        "delta_f1_ci_95": null
+      }
+    ]
+  },
+  "threshold_sensitivity_validation": {
+    "paysim_validation": [
+      {
+        "low_risk_prob_max": 0.15,
+        "high_risk_prob_min": 0.55,
+        "max_uncertainty": 0.42,
+        "verification_workload_pct": 3.55,
+        "auto_coverage_pct": 96.45,
+        "auto_fraud_recall": 0.3679,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.2,
+        "high_risk_prob_min": 0.6,
+        "max_uncertainty": 0.48,
+        "verification_workload_pct": 3.51,
+        "auto_coverage_pct": 96.49,
+        "auto_fraud_recall": 0.4346,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.25,
+        "high_risk_prob_min": 0.6,
+        "max_uncertainty": 0.52,
+        "verification_workload_pct": 3.5,
+        "auto_coverage_pct": 96.5,
+        "auto_fraud_recall": 0.4395,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.3,
+        "high_risk_prob_min": 0.65,
+        "max_uncertainty": 0.52,
+        "verification_workload_pct": 3.5,
+        "auto_coverage_pct": 96.5,
+        "auto_fraud_recall": 0.4395,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.35,
+        "high_risk_prob_min": 0.7,
+        "max_uncertainty": 0.58,
+        "verification_workload_pct": 3.5,
+        "auto_coverage_pct": 96.5,
+        "auto_fraud_recall": 0.4395,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.4,
+        "high_risk_prob_min": 0.75,
+        "max_uncertainty": 0.62,
+        "verification_workload_pct": 3.5,
+        "auto_coverage_pct": 96.5,
+        "auto_fraud_recall": 0.4395,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      }
+    ],
+    "synthetic_validation": [
+      {
+        "low_risk_prob_max": 0.15,
+        "high_risk_prob_min": 0.55,
+        "max_uncertainty": 0.42,
+        "verification_workload_pct": 6.24,
+        "auto_coverage_pct": 93.76,
+        "auto_fraud_recall": 0.8108,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.2,
+        "high_risk_prob_min": 0.6,
+        "max_uncertainty": 0.48,
+        "verification_workload_pct": 5.63,
+        "auto_coverage_pct": 94.37,
+        "auto_fraud_recall": 0.8649,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.25,
+        "high_risk_prob_min": 0.6,
+        "max_uncertainty": 0.52,
+        "verification_workload_pct": 5.48,
+        "auto_coverage_pct": 94.52,
+        "auto_fraud_recall": 0.8649,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.3,
+        "high_risk_prob_min": 0.65,
+        "max_uncertainty": 0.52,
+        "verification_workload_pct": 5.48,
+        "auto_coverage_pct": 94.52,
+        "auto_fraud_recall": 0.8649,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.35,
+        "high_risk_prob_min": 0.7,
+        "max_uncertainty": 0.58,
+        "verification_workload_pct": 5.78,
+        "auto_coverage_pct": 94.22,
+        "auto_fraud_recall": 0.8108,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      },
+      {
+        "low_risk_prob_max": 0.4,
+        "high_risk_prob_min": 0.75,
+        "max_uncertainty": 0.62,
+        "verification_workload_pct": 5.94,
+        "auto_coverage_pct": 94.06,
+        "auto_fraud_recall": 0.7838,
+        "combined_catch_rate": 1.0,
+        "auto_precision": 1.0,
+        "auto_fp_count": 0
+      }
+    ]
+  },
+  "prevalence_shift_evaluation": {
+    "paysim_test_resampled": [
+      {
+        "prevalence_pct": 0.2,
+        "binary_precision": 0.9365,
+        "binary_recall": 1.0,
+        "binary_f1": 0.9672,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9969,
+        "three_way_auto_precision": 1.0,
+        "three_way_catch_rate": 1.0,
+        "verification_rate_pct": 2.87,
+        "auto_fpr": 0.0
+      },
+      {
+        "prevalence_pct": 0.5,
+        "binary_precision": 0.9736,
+        "binary_recall": 1.0,
+        "binary_f1": 0.9866,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9981,
+        "three_way_auto_precision": 1.0,
+        "three_way_catch_rate": 1.0,
+        "verification_rate_pct": 2.95,
+        "auto_fpr": 0.0
+      },
+      {
+        "prevalence_pct": 1.0,
+        "binary_precision": 0.9842,
+        "binary_recall": 0.9992,
+        "binary_f1": 0.9916,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9986,
+        "three_way_auto_precision": 1.0,
+        "three_way_catch_rate": 0.9992,
+        "verification_rate_pct": 3.19,
+        "auto_fpr": 0.0
+      },
+      {
+        "prevalence_pct": 2.0,
+        "binary_precision": 0.9908,
+        "binary_recall": 0.9996,
+        "binary_f1": 0.9952,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9994,
+        "three_way_auto_precision": 1.0,
+        "three_way_catch_rate": 0.9996,
+        "verification_rate_pct": 3.81,
+        "auto_fpr": 0.0
+      },
+      {
+        "prevalence_pct": 5.0,
+        "binary_precision": 0.9971,
+        "binary_recall": 0.9995,
+        "binary_f1": 0.9983,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9999,
+        "three_way_auto_precision": 1.0,
+        "three_way_catch_rate": 0.9995,
+        "verification_rate_pct": 5.36,
+        "auto_fpr": 0.0
+      },
+      {
+        "prevalence_pct": 10.0,
+        "binary_precision": 0.9984,
+        "binary_recall": 0.9995,
+        "binary_f1": 0.9989,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9999,
+        "three_way_auto_precision": 1.0,
+        "three_way_catch_rate": 0.9995,
+        "verification_rate_pct": 8.0,
+        "auto_fpr": 0.0
+      }
+    ]
+  },
+  "feature_availability_audit": [
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "log_amount",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "amount",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "hour_sin",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "hour_cos",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "is_night_tx",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "is_weekend",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "tx_type_p2p",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "tx_type_merchant",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "tx_type_bill",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Synthetic UPI / Real-Time API",
+      "feature": "tx_type_bank_transfer",
+      "available_at": "Pre-Authorization Payload",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "history_count",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "has_sufficient_history",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "amount_deviation_z",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "amount_ratio_to_hist_avg",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "amount_ratio_to_medium_median",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "frequency_deviation",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "time_of_day_deviation",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "is_new_receiver",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "is_new_device",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "is_new_location",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "recent_vs_longterm_spend_diff",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "hours_since_last_tx",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "behavioural_deviation_score",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "Behavioural Profiler & Stability",
+      "feature": "stability_score_imputed",
+      "available_at": "Strictly Prior Verified History (ts < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "log_amount",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "amount",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "hour_sin",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "hour_cos",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "is_night_tx",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "type_payment",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "type_transfer",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "type_cash_out",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "type_cash_in",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "type_debit",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Baseline",
+      "feature": "is_merchant_dest",
+      "available_at": "Pre-Authorization Step/Type/Amount",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "log_oldbalance_org",
+      "available_at": "Pre-Tx Account Balance (Artifact Risk)",
+      "leakage_risk": "SIMULATOR_ARTIFACT_ONLY"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "log_oldbalance_dest",
+      "available_at": "Pre-Tx Account Balance (Artifact Risk)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "amount_to_oldbalance_org_ratio",
+      "available_at": "Pre-Tx Account Balance (Artifact Risk)",
+      "leakage_risk": "SIMULATOR_ARTIFACT_ONLY"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "is_zero_oldbalance_orig",
+      "available_at": "Pre-Tx Account Balance (Artifact Risk)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "is_zero_oldbalance_dest",
+      "available_at": "Pre-Tx Account Balance (Artifact Risk)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "orig_prior_count",
+      "available_at": "Strictly Step-Lagged History (step < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "orig_amount_ratio",
+      "available_at": "Strictly Step-Lagged History (step < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "dest_prior_count",
+      "available_at": "Strictly Step-Lagged History (step < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "dest_amount_ratio",
+      "available_at": "Strictly Step-Lagged History (step < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Context-Aware",
+      "feature": "dest_recent_velocity",
+      "available_at": "Strictly Step-Lagged History (step < current)",
+      "leakage_risk": "NONE"
+    },
+    {
+      "pipeline": "PaySim Excluded Columns",
+      "feature": "newbalanceOrig",
+      "available_at": "Post-Transaction / Rule Output",
+      "leakage_risk": "BLOCKED_AT_LOAD"
+    },
+    {
+      "pipeline": "PaySim Excluded Columns",
+      "feature": "newbalanceOrg",
+      "available_at": "Post-Transaction / Rule Output",
+      "leakage_risk": "BLOCKED_AT_LOAD"
+    },
+    {
+      "pipeline": "PaySim Excluded Columns",
+      "feature": "newbalanceDest",
+      "available_at": "Post-Transaction / Rule Output",
+      "leakage_risk": "BLOCKED_AT_LOAD"
+    },
+    {
+      "pipeline": "PaySim Excluded Columns",
+      "feature": "isFlaggedFraud",
+      "available_at": "Post-Transaction / Rule Output",
+      "leakage_risk": "BLOCKED_AT_LOAD"
+    }
+  ]
+}
